@@ -47,7 +47,7 @@ class TaskRouter:
                 has_presentation = True
 
         prompt_lower = prompt.lower()
-        if any(kw in prompt_lower for kw in ["code", "bug", "python", "fix", "debug", "test", "function", "syntax", "refactor", "correct", "error", "script", "program", "analyze the code", "analyse the code", "corrections"]):
+        if any(kw in prompt_lower for kw in ["code", "bug", "python", "fix", "debug", "test", "function", "syntax", "refactor", "correct", "error", "script", "program", "analyze the code", "analyse the code", "corrections", "factorial", "execute"]):
             has_code = True
         if any(kw in prompt_lower for kw in ["photo", "image", "picture", "visual", "gauge photo", "crack", "corrosion", "pitting", "crazing", "inclusion", "defect"]):
             has_images = True

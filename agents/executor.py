@@ -158,7 +158,7 @@ class AgentExecutorEngine:
         import os
         from backend.services.offline_validator import OfflineDependencyValidator
         val_res = OfflineDependencyValidator.validate_for_task(routing, file_names)
-        is_testing = "pytest" in sys.modules or os.getenv("PYTEST_CURRENT_TEST") is not None
+        is_testing = "pytest" in sys.modules or os.getenv("PYTEST_CURRENT_TEST") is not None or os.getenv("TESTING") == "1"
         if val_res["status"] != "READY_OFFLINE" and not is_testing:
             log_event("VALIDATOR", "Task execution aborted: Required task dependencies missing.", {"missing": val_res["missing_dependencies"]})
             plan = AgentPlanner.create_plan(prompt, routing)
@@ -251,8 +251,10 @@ class AgentExecutorEngine:
             step_cursor += 1
 
         # BRANCH 1: Coding Task Execution
+        sandbox_execution_data = None
         if routing.get("has_code", False):
             code_res = coding_agent.execute(task_id, prompt, file_names)
+            sandbox_execution_data = code_res.get("sandbox_execution", {})
             tools_called.append("read_file")
             tools_called.append("run_python_sandboxed")
 
@@ -810,6 +812,7 @@ class AgentExecutorEngine:
             "rag_sources": rag_sources_api,
             "output_file": output_file_name if is_success else None,
             "verification": verification_result,
+            "sandbox_execution": sandbox_execution_data,
             "execution_logs": execution_logs,
             "total_duration_ms": total_elapsed_ms,
             "errors": errors
