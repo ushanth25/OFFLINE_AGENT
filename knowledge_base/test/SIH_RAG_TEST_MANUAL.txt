@@ -1,0 +1,8 @@
+PROJECT TEST IDENTIFIER:
+SIH26117-RAG-TEST-8472
+
+APPROVAL RULE:
+For this test document, any inspection containing a RED FLAG defect must receive the status "MANUAL REVIEW REQUIRED".
+
+SPECIAL TEST VALUE:
+RAG_VALIDATION_CODE = RAG-8472

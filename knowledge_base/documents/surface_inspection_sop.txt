@@ -1,0 +1,51 @@
+STANDARD OPERATING PROCEDURE: INDUSTRIAL SURFACE DEFECT INSPECTION & QUALITY ASSURANCE
+Document Code: SOP-SFC-2026-V1
+Classification: Confidential / Sovereign Industrial Standard
+
+1. SCOPE AND APPLICABILITY
+This Standard Operating Procedure (SOP) defines the mandatory visual, optical, and non-destructive inspection criteria for metallic components, hot-rolled steel strips, pressure vessel walls, turbine housing, and structural assemblies.
+
+2. DEFECT CLASSIFICATION AND ACCEPTANCE TOLERANCES
+
+2.1. CRAZING (MICRO-CRACK NETWORKS)
+- Description: Fine, interwoven micro-fissures resulting from thermal stress, cyclic fatigue, or quenching shocks.
+- Acceptance Limit: ZERO TOLERANCE for critical pressurized components, rotating machinery, and turbine blades.
+- Structural Steel Limit: Superficial crazing with crack depth under 0.1 mm is permissible only in non-load bearing members after non-destructive magnetic particle verification.
+- Required Action: Components displaying extensive crazing must be marked REJECTED and replaced immediately to avoid sudden fatigue rupture.
+
+2.2. INCLUSIONS (NON-METALLIC PARTICLES & SLAG ENTRAPMENT)
+- Description: Entrapped non-metallic oxide or sulfide inclusions embedded beneath or on the surface.
+- Acceptance Limit: Isolated microscopic inclusions (<0.5 mm) are acceptable if separated by at least 50 mm.
+- Non-Compliance Threshold: Clustered inclusions or linear inclusions exceeding 2.0 mm length constitute an unacceptable structural notch.
+- Required Action: REJECT or perform mandatory gouging and certified re-welding followed by ultrasonic verification.
+
+2.3. SURFACE PATCHES (IRREGULAR TEXTURE & LAYER DISCONTINUITY)
+- Description: Localized surface irregularities, uneven layer deposition, or cold-lapping patches.
+- Acceptance Limit: Surface height variance must not exceed +/- 0.5 mm across the affected zone.
+- Required Action: Mechanical surface grinding and blending to a smooth 3:1 taper. Re-inspect surface profile prior to coating.
+
+2.4. PITTED SURFACES (PITTING CORROSION & CAVITATION)
+- Description: Concentrated micro-cavities, chemical etching pits, or localized galvanic corrosion craters.
+- Acceptance Limit: Maximum permissible pit depth is 0.30 mm. Pit density must not exceed 4 pits per square centimeter.
+- High-Pressure Constraint: Any localized through-thickness penetration exceeding 10% of total wall thickness is an immediate safety violation.
+- Required Action: Surface descaling, ultrasonic wall thickness measurement, and protective anti-corrosion barrier coating.
+
+2.5. ROLLED-IN SCALE (OXIDE ENTRAPMENT)
+- Description: Hard mill scale or oxide crust mechanically pressed into the substrate during rolling or forging.
+- Acceptance Limit: Maximum allowable surface coverage is 3% in non-critical structural members.
+- Non-Compliance Threshold: Unbonded or loose rolled-in scale exceeding 5% surface area leads to severe coating delamination.
+- Required Action: Abrasive blast cleaning to Sa 2.5 standard or chemical pickling before surface coating application.
+
+2.6. MECHANICAL SCRATCHES & GOUGES
+- Description: Linear abrasive grooves, gouges, or tool scoring caused by handling or mechanical friction.
+- Acceptance Limit: Superficial scratches with depth <0.05 mm are acceptable after light manual polishing.
+- Critical Limit: Deep notch scratches (>0.20 mm depth) with sharp root radii require dye-penetrant testing and weld fill repair.
+
+3. DISPOSITION CRITERIA AND RECOMMENDATION MATRIX
+- PASSED (APPROVED): All surface anomalies within Section 2 acceptance thresholds with zero active micro-cracking.
+- CONDITIONAL (APPROVED WITH REMEDIATION): Minor scratches or scale requiring routine polishing or sandblasting before deployment.
+- REJECTED (FAILED): Active crazing, clustered inclusions >2mm, or deep pitting exceeding safety limits.
+
+4. AUDIT TRAIL AND DOCUMENTATION
+Every inspection must culminate in an official Approval Note comprising all 9 mandatory sections:
+1. Title, 2. Subject, 3. Background, 4. Inspection Findings, 5. Relevant SOP Requirements, 6. Analysis, 7. Recommendation, 8. Supporting Sources, and 9. Verification Status.

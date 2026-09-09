@@ -1,0 +1,6 @@
+MAINTENANCE & OPERATION MANUAL (MAN-MAINT-102)
+
+CHAPTER 4: ROUTINE PUMP & VALVE MAINTENANCE
+Page 12: Hydraulic seal inspection must be performed every 500 operating hours.
+If operating pressure deviates by more than 15% from 4.0 Bar baseline, execute seal replacement protocol.
+Inspect bearing assembly for unusual acoustic resonance or temperature rise exceeding 65 deg C.

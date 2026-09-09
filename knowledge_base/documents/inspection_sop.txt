@@ -1,0 +1,20 @@
+STANDARD OPERATING PROCEDURE: INDUSTRIAL EQUIPMENT & TURBINE INSPECTION (SOP-INS-2026)
+Document Code: SOP-INS-2026-V1
+Classification: Sovereign Industrial Quality Standard
+
+1. PURPOSE & SCOPE
+This Standard Operating Procedure defines mandatory quality assurance, operational safety thresholds, and disposition criteria for industrial pressure vessels, high-pressure turbine blade assemblies, mechanical pumps, and rotating machinery.
+
+2. INSPECTION THRESHOLDS & ACCEPTANCE LIMITS
+- Operating Pressure Acceptance Limit: Operating pressure must remain between 3.5 Bar and 5.0 Bar during routine operational testing. Operating pressure <= 5.0 Bar is acceptable and APPROVED. Operating pressure > 5.0 Bar is unacceptable, rejected, and constitutes a critical safety violation.
+- Turbine Vibration Acceptance Limit: Turbine vibration levels shall not exceed 2.8 mm/s RMS under full operational speed. Vibration <= 2.8 mm/s is acceptable and APPROVED. Vibration > 2.8 mm/s is unacceptable, rejected, and prohibited.
+- Surface Crack Acceptance Limit: Zero tolerance for surface cracks or micro-crack networks (Crack = NO is APPROVED). Any surface crack (Crack = YES) is unacceptable, rejected, and prohibited.
+- Fluid Leak Acceptance Limit: Zero tolerance for fluid leaks (Leak = NO is APPROVED). Any fluid leak (Leak = YES) is unacceptable, rejected, and prohibited.
+
+3. DISPOSITION MATRIX & CLEARANCE CRITERIA
+- APPROVED: Inspection reports where all operational parameters meet Section 2 limits (Operating Pressure <= 5.0 Bar, Turbine Vibration <= 2.8 mm/s, Crack = NO, Leak = NO) shall be APPROVED for deployment.
+- REJECTED: Inspection reports exhibiting any threshold violation (Operating Pressure > 5.0 Bar, Turbine Vibration > 2.8 mm/s, Crack = YES, or Leak = YES) shall be REJECTED immediately.
+- MANUAL_REVIEW: Inspection reports with missing parameter measurements or unverified non-destructive testing results require manual engineering escalation.
+
+4. DOCUMENTATION & AUDIT COMPLIANCE
+An official Approval Note must detail all measured parameters, cite page numbers from SOP-INS-2026, and verify complete compliance before clearance.

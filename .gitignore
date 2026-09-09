@@ -1,0 +1,30 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Pytest & Cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs & DBs
+logs/*.log
+*.db
+*.sqlite3
+
+# Virtual Environments
+venv/
+env/
+ENV/
+.venv
+
+# Temporary Uploads & Outputs (keep directories with .gitkeep)
+uploads/*
+!uploads/.gitkeep
+outputs/*
+!outputs/.gitkeep
+
+# OS generated files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,5 @@
+PLANT SAFETY & COMPLIANCE MANUAL (MAN-SAFE-001)
+
+SECTION 8: EMERGENCY SHUTDOWN AND AUDIT PROTOCOLS
+Safety Protocol 8.1: Unverified or uninspected machinery must be tagged OUT OF SERVICE immediately.
+Safety Protocol 8.2: All inspection approval notes must be stored in secure audit log records with digital verification.

@@ -1,0 +1,122 @@
+[
+  {
+    "text": "STANDARD OPERATING PROCEDURE: INDUSTRIAL EQUIPMENT & TURBINE INSPECTION (SOP-INS-202\nDocument Code: SOP-INS-2026-V1\nClassification: Sovereign Industrial Quality Standard\n1. PURPOSE & SCOPE\nThis Standard Operating Procedure defines mandatory quality assurance, operational safety thresholds, and disp\n2. INSPECTION THRESHOLDS & ACCEPTANCE LIMITS\n- Operating Pressure Acceptance Limit: Operating pressure must remain between 3.5 Bar and 5.0 Bar during rou\n- Turbine Vibration Acceptance Limit: Turbine vibration levels shall not exceed 2.8 mm/s RMS under full operatio\n- Surface Crack Acceptance Limit: Zero tolerance for surface cracks or micro-crack networks (Crack = NO is APP\n- Fluid Leak Acceptance Limit: Zero tolerance for fluid leaks (Leak = NO is APPROVED). Any fluid leak (Leak = Y\n3. DISPOSITION MATRIX & CLEARANCE CRITERIA\n- APPROVED: Inspection reports where all operational parameters meet Section 2 limits (Operating Pressure <=\n- REJECTED: Inspection reports exhibiting any threshold violation (Operating Pressure > 5.0 Bar, Turbine Vibrat\n- MANUAL_REVIEW: Inspection reports with missing parameter measurements or unverified non-destructive tes\n4. DOCUMENTATION & AUDIT COMPLIANCE\nAn official Approval Note must detail all measured parameters, cite page numbers from SOP-INS-2026, and verif",
+    "source": "inspection_sop.pdf",
+    "filename": "inspection_sop.pdf",
+    "page": 1,
+    "document_type": "SOP",
+    "document_name": "inspection_sop",
+    "page_number": 1,
+    "section": "2.1",
+    "rule_category": "CRAZING",
+    "content_class": "APPROVAL_CRITERIA"
+  },
+  {
+    "text": "STANDARD OPERATING PROCEDURE: INDUSTRIAL EQUIPMENT & TURBINE INSPECTION (SOP-INS-2026)\nDocument Code: SOP-INS-2026-V1\nClassification: Sovereign Industrial Quality Standard\n\n1. PURPOSE & SCOPE\nThis Standard Operating Procedure defines mandatory quality assurance, operational safety thresholds, and disposition criteria for industrial pressure vessels, high-pressure turbine blade assemblies, mechanical pumps, and rotating machinery.\n\n2. INSPECTION THRESHOLDS & ACCEPTANCE LIMITS\n- Operating Pressure Acceptance Limit: Operating pressure must remain between 3.5 Bar and 5.0 Bar during routine operational testing. Operating pressure <= 5.0 Bar is acceptable and APPROVED. Operating pressure > 5.0 Bar is unacceptable, rejected, and constitutes a critical safety violation.\n- Turbine Vibration Acceptance Limit: Turbine vibration levels shall not exceed 2.8 mm/s RMS under full operational speed. Vibration <= 2.8 mm/s is acceptable and APPROVED. Vibration > 2.8 mm/s is unacceptable, rejected, and prohibited.\n- Surface Crack Acceptance Limit: Zero tolerance for surface cracks or micro-crack networks (Crack = NO is APPROVED). Any surface crack (Crack = YES) is unacceptable, rejected, and prohibited.\n- Fluid Leak Acceptance Limit: Zero tolerance for fluid leaks (Leak = NO is APPROVED). Any fluid leak (Leak = YES) is unacceptable, rejected, and prohibited.\n\n3. DISPOSITION MATRIX & CLEARANCE CRITERIA\n- APPROVED: Inspection reports where all operational parameters meet Section 2 limits (Operating Pressure <= 5.0 Bar, Turbine Vibration <= 2.8 mm/s, Crack = NO, Leak = NO) shall be APPROVED for deployment.\n- REJECTED: Inspection reports exhibiting any threshold violation (Operating Pressure > 5.0 Bar, Turbine Vibration > 2.8 mm/s, Crack = YES, or Leak = YES) shall be REJECTED immediately.\n- MANUAL_REVIEW: Inspection reports with missing parameter measurements or unverified non-destructive testing results require manual engineering escalation.\n\n4. DOCUMENTATION & AUDIT COMPLIANCE\nAn official Approval Note must detail all measured parameters, cite page numbers from SOP-INS-2026, and verify complete compliance before clearance.",
+    "source": "inspection_sop.txt",
+    "filename": "inspection_sop.txt",
+    "page": 1,
+    "document_type": "SOP",
+    "document_name": "inspection_sop",
+    "page_number": 1,
+    "section": "2.1",
+    "rule_category": "CRAZING",
+    "content_class": "APPROVAL_CRITERIA"
+  },
+  {
+    "text": "MAINTENANCE & OPERATION MANUAL (MAN-MAINT-102)\nCHAPTER 4: ROUTINE PUMP & VALVE MAINTENANCE\nPage 12: Hydraulic seal inspection must be performed every 500 operating hours.\nIf operating pressure deviates by more than 15% from 4.0 Bar baseline, execute seal replacement protocol.\nInspect bearing assembly for unusual acoustic resonance or temperature rise exceeding 65 deg C.",
+    "source": "maintenance_manual.pdf",
+    "filename": "maintenance_manual.pdf",
+    "page": 1,
+    "document_type": "MANUAL",
+    "document_name": "maintenance_manual",
+    "page_number": 1,
+    "section": "GENERAL",
+    "rule_category": "GENERAL",
+    "content_class": "INSPECTION_PROCEDURE"
+  },
+  {
+    "text": "MAINTENANCE & OPERATION MANUAL (MAN-MAINT-102)\n\nCHAPTER 4: ROUTINE PUMP & VALVE MAINTENANCE\nPage 12: Hydraulic seal inspection must be performed every 500 operating hours.\nIf operating pressure deviates by more than 15% from 4.0 Bar baseline, execute seal replacement protocol.\nInspect bearing assembly for unusual acoustic resonance or temperature rise exceeding 65 deg C.",
+    "source": "maintenance_manual.txt",
+    "filename": "maintenance_manual.txt",
+    "page": 1,
+    "document_type": "MANUAL",
+    "document_name": "maintenance_manual",
+    "page_number": 1,
+    "section": "GENERAL",
+    "rule_category": "GENERAL",
+    "content_class": "INSPECTION_PROCEDURE"
+  },
+  {
+    "text": "PLANT SAFETY & COMPLIANCE MANUAL (MAN-SAFE-001)\nSECTION 8: EMERGENCY SHUTDOWN AND AUDIT PROTOCOLS\nSafety Protocol 8.1: Unverified or uninspected machinery must be tagged OUT OF SERVICE immediately.\nSafety Protocol 8.2: All inspection approval notes must be stored in secure audit log records with digital verificati",
+    "source": "safety_manual.pdf",
+    "filename": "safety_manual.pdf",
+    "page": 1,
+    "document_type": "MANUAL",
+    "document_name": "safety_manual",
+    "page_number": 1,
+    "section": "GENERAL",
+    "rule_category": "GENERAL",
+    "content_class": "INSPECTION_PROCEDURE"
+  },
+  {
+    "text": "PLANT SAFETY & COMPLIANCE MANUAL (MAN-SAFE-001)\n\nSECTION 8: EMERGENCY SHUTDOWN AND AUDIT PROTOCOLS\nSafety Protocol 8.1: Unverified or uninspected machinery must be tagged OUT OF SERVICE immediately.\nSafety Protocol 8.2: All inspection approval notes must be stored in secure audit log records with digital verification.",
+    "source": "safety_manual.txt",
+    "filename": "safety_manual.txt",
+    "page": 1,
+    "document_type": "MANUAL",
+    "document_name": "safety_manual",
+    "page_number": 1,
+    "section": "GENERAL",
+    "rule_category": "GENERAL",
+    "content_class": "INSPECTION_PROCEDURE"
+  },
+  {
+    "text": "STANDARD OPERATING PROCEDURE: INDUSTRIAL SURFACE DEFECT INSPECTION & QUALITY ASSURANCE Document Code: SOP-SFC-2026-V1 Classification: Confidential / Sovereign Industrial Standard 1. SCOPE AND APPLICABILITY This Standard Operating Procedure (SOP) defines the mandatory visual, optical, and non-destructive inspection criteria for metallic components, hot-rolled steel strips, pressure vessel walls, turbine housing, and structural assemblies. 2. DEFECT CLASSIFICATION AND ACCEPTANCE TOLERANCES 2.1. CRAZING (MICRO-CRACK NETWORKS) - Description: Fine, interwoven micro-fissures resulting from thermal stress, cyclic fatigue, or quenching shocks. - Acceptance Limit: ZERO TOLERANCE for critical pressurized components, rotating machinery, and turbine blades. - Structural Steel Limit: Superficial crazing with crack depth under 0.1 mm is permissible only in non-load bearing members after non-destructive magnetic particle verification. - Required Action: Components displaying extensive crazing must be marked REJECTED and replaced immediately to avoid sudden fatigue rupture. 2.2. INCLUSIONS (NON-METALLIC PARTICLES & SLAG ENTRAPMENT) - Description: Entrapped non-metallic oxide or sulfide inclusions embedded beneath or on the surface. - Acceptance Limit: Isolated microscopic inclusions (<0.5 mm) are acceptable if separated by at least 50 mm. - Non-Compliance Threshold: Clustered inclusions or linear inclusions exceeding 2.0 mm length constitute an unacceptable structural notch. - Required Action: REJECT or perform mandatory gouging and certified re-welding followed by ultrasonic verification. 2.3. SURFACE PATCHES (IRREGULAR TEXTURE & LAYER DISCONTINUITY) - Description: Localized surface irregularities, uneven layer deposition, or cold-lapping patches. - Acceptance Limit: Surface height variance must not exceed +/- 0.5 mm across the affected zone. - Required Action: Mechanical surface grinding and blending to a smooth 3:1 taper. Re-inspect surface profile prior to coating. 2.4. PITTED SURFACES (PITTING CORROSION & CAVITATION) - Description: Concentrated micro-cavities, chemical etching pits, or localized galvanic corrosion craters. - Acceptance Limit: Maximum permissible pit depth is 0.30 mm. Pit density must not exceed 4 pits per square centimeter. - High-Pressure Constraint: Any localized through-thickness penetration exceeding 10% of total wall thickness is an immediate safety violation. - Required Action: Surface descaling, ultrasonic wall thickness measurement, and protective anti-corrosion barrier coating. 2.5. ROLLED-IN SCALE (OXIDE ENTRAPMENT) - Description: Hard mill scale or oxide crust mechanically pressed into the substrate during rolling or forging. - Acceptance Limit: Maximum allowable surface coverage is 3% in non-critical structural members. - Non-Compliance Threshold: Unbonded or loose rolled-in scale exceeding 5% surface area leads to severe coating delamination. - Required Action: Abrasive blast cleaning to Sa 2.5 standard or chemical pickling before surface coating application. 2.6. MECHANICAL SCRATCHES &",
+    "source": "surface_inspection_sop.pdf",
+    "filename": "surface_inspection_sop.pdf",
+    "page": 1,
+    "document_type": "SOP",
+    "document_name": "surface_inspection_sop",
+    "page_number": 1,
+    "section": "2.1",
+    "rule_category": "CRAZING",
+    "content_class": "APPROVAL_CRITERIA"
+  },
+  {
+    "text": "Acceptance Limit: Maximum allowable surface coverage is 3% in non-critical structural members. - Non-Compliance Threshold: Unbonded or loose rolled-in scale exceeding 5% surface area leads to severe coating delamination. - Required Action: Abrasive blast cleaning to Sa 2.5 standard or chemical pickling before surface coating application. 2.6. MECHANICAL SCRATCHES & GOUGES - Description: Linear abrasive grooves, gouges, or tool scoring caused by handling or mechanical friction. - Acceptance Limit: Superficial scratches with depth <0.05 mm are acceptable after light manual polishing. - Critical Limit: Deep notch scratches (>0.20 mm depth) with sharp root radii require dye-penetrant testing and weld fill repair. 3. DISPOSITION CRITERIA AND RECOMMENDATION MATRIX - PASSED (APPROVED): All surface anomalies within Section 2 acceptance thresholds with zero active micro-cracking. - CONDITIONAL (APPROVED WITH REMEDIATION): Minor scratches or scale requiring routine polishing or sandblasting before deployment. - REJECTED (FAILED): Active crazing, clustered inclusions >2mm, or deep pitting exceeding safety limits. 4. AUDIT TRAIL AND DOCUMENTATION Every inspection must culminate in an official Approval Note comprising all 9 mandatory sections: 1. Title, 2. Subject, 3. Background, 4. Inspection Findings, 5. Relevant SOP Requirements, 6. Analysis, 7. Recommendation, 8. Supporting Sources, and 9. Verification Status.",
+    "source": "surface_inspection_sop.pdf",
+    "filename": "surface_inspection_sop.pdf",
+    "page": 1,
+    "document_type": "SOP",
+    "document_name": "surface_inspection_sop",
+    "page_number": 1,
+    "section": "2.1",
+    "rule_category": "CRAZING",
+    "content_class": "APPROVAL_CRITERIA"
+  },
+  {
+    "text": "STANDARD OPERATING PROCEDURE: INDUSTRIAL SURFACE DEFECT INSPECTION & QUALITY ASSURANCE Document Code: SOP-SFC-2026-V1 Classification: Confidential / Sovereign Industrial Standard 1. SCOPE AND APPLICABILITY This Standard Operating Procedure (SOP) defines the mandatory visual, optical, and non-destructive inspection criteria for metallic components, hot-rolled steel strips, pressure vessel walls, turbine housing, and structural assemblies. 2. DEFECT CLASSIFICATION AND ACCEPTANCE TOLERANCES 2.1. CRAZING (MICRO-CRACK NETWORKS) - Description: Fine, interwoven micro-fissures resulting from thermal stress, cyclic fatigue, or quenching shocks. - Acceptance Limit: ZERO TOLERANCE for critical pressurized components, rotating machinery, and turbine blades. - Structural Steel Limit: Superficial crazing with crack depth under 0.1 mm is permissible only in non-load bearing members after non-destructive magnetic particle verification. - Required Action: Components displaying extensive crazing must be marked REJECTED and replaced immediately to avoid sudden fatigue rupture. 2.2. INCLUSIONS (NON-METALLIC PARTICLES & SLAG ENTRAPMENT) - Description: Entrapped non-metallic oxide or sulfide inclusions embedded beneath or on the surface. - Acceptance Limit: Isolated microscopic inclusions (<0.5 mm) are acceptable if separated by at least 50 mm. - Non-Compliance Threshold: Clustered inclusions or linear inclusions exceeding 2.0 mm length constitute an unacceptable structural notch. - Required Action: REJECT or perform mandatory gouging and certified re-welding followed by ultrasonic verification. 2.3. SURFACE PATCHES (IRREGULAR TEXTURE & LAYER DISCONTINUITY) - Description: Localized surface irregularities, uneven layer deposition, or cold-lapping patches. - Acceptance Limit: Surface height variance must not exceed +/- 0.5 mm across the affected zone. - Required Action: Mechanical surface grinding and blending to a smooth 3:1 taper. Re-inspect surface profile prior to coating. 2.4. PITTED SURFACES (PITTING CORROSION & CAVITATION) - Description: Concentrated micro-cavities, chemical etching pits, or localized galvanic corrosion craters. - Acceptance Limit: Maximum permissible pit depth is 0.30 mm. Pit density must not exceed 4 pits per square centimeter. - High-Pressure Constraint: Any localized through-thickness penetration exceeding 10% of total wall thickness is an immediate safety violation. - Required Action: Surface descaling, ultrasonic wall thickness measurement, and protective anti-corrosion barrier coating. 2.5. ROLLED-IN SCALE (OXIDE ENTRAPMENT) - Description: Hard mill scale or oxide crust mechanically pressed into the substrate during rolling or forging. - Acceptance Limit: Maximum allowable surface coverage is 3% in non-critical structural members. - Non-Compliance Threshold: Unbonded or loose rolled-in scale exceeding 5% surface area leads to severe coating delamination. - Required Action: Abrasive blast cleaning to Sa 2.5 standard or chemical pickling before surface coating application. 2.6. MECHANICAL SCRATCHES &",
+    "source": "surface_inspection_sop.txt",
+    "filename": "surface_inspection_sop.txt",
+    "page": 1,
+    "document_type": "SOP",
+    "document_name": "surface_inspection_sop",
+    "page_number": 1,
+    "section": "2.1",
+    "rule_category": "CRAZING",
+    "content_class": "APPROVAL_CRITERIA"
+  },
+  {
+    "text": "Acceptance Limit: Maximum allowable surface coverage is 3% in non-critical structural members. - Non-Compliance Threshold: Unbonded or loose rolled-in scale exceeding 5% surface area leads to severe coating delamination. - Required Action: Abrasive blast cleaning to Sa 2.5 standard or chemical pickling before surface coating application. 2.6. MECHANICAL SCRATCHES & GOUGES - Description: Linear abrasive grooves, gouges, or tool scoring caused by handling or mechanical friction. - Acceptance Limit: Superficial scratches with depth <0.05 mm are acceptable after light manual polishing. - Critical Limit: Deep notch scratches (>0.20 mm depth) with sharp root radii require dye-penetrant testing and weld fill repair. 3. DISPOSITION CRITERIA AND RECOMMENDATION MATRIX - PASSED (APPROVED): All surface anomalies within Section 2 acceptance thresholds with zero active micro-cracking. - CONDITIONAL (APPROVED WITH REMEDIATION): Minor scratches or scale requiring routine polishing or sandblasting before deployment. - REJECTED (FAILED): Active crazing, clustered inclusions >2mm, or deep pitting exceeding safety limits. 4. AUDIT TRAIL AND DOCUMENTATION Every inspection must culminate in an official Approval Note comprising all 9 mandatory sections: 1. Title, 2. Subject, 3. Background, 4. Inspection Findings, 5. Relevant SOP Requirements, 6. Analysis, 7. Recommendation, 8. Supporting Sources, and 9. Verification Status.",
+    "source": "surface_inspection_sop.txt",
+    "filename": "surface_inspection_sop.txt",
+    "page": 1,
+    "document_type": "SOP",
+    "document_name": "surface_inspection_sop",
+    "page_number": 1,
+    "section": "2.1",
+    "rule_category": "CRAZING",
+    "content_class": "APPROVAL_CRITERIA"
+  }
+]
