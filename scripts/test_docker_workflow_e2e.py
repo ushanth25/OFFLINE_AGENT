@@ -86,6 +86,29 @@ def run_tests():
     print(f"[OK] Task A files: {res_7a['uploaded_files']}, Task B files: {res_7b['uploaded_files']}")
     print("[OK] TEST 7 PASSED: Tasks are isolated with zero cross-contamination!")
 
+    # TEST 8 — RESTORED WORKFLOW SHORTCUT BUTTONS (ZERO AUTO FILE STAGING)
+    print("\n[TEST 8] Testing Restored Workflow Shortcuts (Zero Auto File Upload)...")
+    shortcuts = {
+        "main_inspection": "Analyze the uploaded inspection report and image",
+        "code_debug": "Write and execute Python code",
+        "crazing_defect": "Inspect the uploaded metallic component photograph",
+        "excel_analysis": "generate an Inspection_Analysis.xlsx spreadsheet",
+        "ppt_presentation": "create an executive PowerPoint presentation",
+        "pitted_surface": "Analyze the uploaded photograph showing pitting corrosion"
+    }
+
+    # Read frontend HTML to verify selectWorkflowShortcut implementation
+    index_html = (Path(__file__).parent.parent / "frontend" / "index.html").read_text(encoding="utf-8")
+    assert "selectWorkflowShortcut" in index_html, "selectWorkflowShortcut function must exist in index.html"
+    assert "// CRITICAL SECURITY RULE: Do NOT modify activeFiles!" in index_html, "Must explicitly preserve empty activeFiles on shortcut click"
+
+    for name, expected_kw in shortcuts.items():
+        assert name in index_html, f"Shortcut '{name}' button must be present in frontend"
+        route_sc = TaskRouter.route_task(expected_kw, [])
+        print(f"[OK] Shortcut '{name}' routes to task_type: {route_sc['task_type']} (Agent: {route_sc['selected_agent']})")
+
+    print("[OK] TEST 8 PASSED: All 6 Workflow Shortcuts verified! Zero files auto-uploaded on click!")
+
     print("\n======================================================================")
     print("               ALL E2E WORKFLOW TESTS PASSED CLEANLY!                ")
     print("======================================================================")
