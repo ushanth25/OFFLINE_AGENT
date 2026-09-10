@@ -79,16 +79,17 @@ class StorageService:
         if target.exists():
             return target
 
-        # Fallback to demo_files
-        from backend.config import BASE_DIR
-        demo_dir = BASE_DIR / "demo_files"
+        # Transfer uploaded file from any existing task upload directory if a new task ID was created
         clean_name = Path(filename).name
-        if (demo_dir / clean_name).exists():
-            return demo_dir / clean_name
-        if (demo_dir / "defects" / clean_name).exists():
-            return demo_dir / "defects" / clean_name
-        if (demo_dir / filename).exists():
-            return demo_dir / filename
+        if UPLOADS_DIR.exists():
+            for other_dir in sorted(UPLOADS_DIR.glob("TASK-*"), key=lambda p: p.stat().st_mtime if p.exists() else 0, reverse=True):
+                if other_dir != task_upload_dir:
+                    candidate = other_dir / clean_name
+                    if candidate.exists() and candidate.is_file():
+                        task_upload_dir.mkdir(parents=True, exist_ok=True)
+                        import shutil
+                        shutil.copy2(candidate, target)
+                        return target
 
         return target
 

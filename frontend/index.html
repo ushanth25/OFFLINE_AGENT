@@ -882,6 +882,15 @@
                 if (result.status === "COMPLETED" && isVerified) {
                     statusBadge.innerText = "STATUS: COMPLETED ✓";
                     statusBadge.className = "font-mono text-xs bg-secondary/20 text-secondary px-3 py-1 rounded border border-secondary/40 font-bold";
+                } else if (result.status === "INPUT_REQUIRED") {
+                    statusBadge.innerText = "STATUS: INPUT REQUIRED (MISSING FILE)";
+                    statusBadge.className = "font-mono text-xs bg-accent-amber/20 text-accent-amber px-3 py-1 rounded border border-accent-amber/40 font-bold";
+                } else if (result.status === "INSUFFICIENT_EVIDENCE") {
+                    statusBadge.innerText = "STATUS: INSUFFICIENT EVIDENCE (NO MEDIA)";
+                    statusBadge.className = "font-mono text-xs bg-accent-amber/20 text-accent-amber px-3 py-1 rounded border border-accent-amber/40 font-bold";
+                } else if (result.status === "NOT_RUN") {
+                    statusBadge.innerText = "STATUS: NOT RUN (SANDBOX BLOCKED)";
+                    statusBadge.className = "font-mono text-xs bg-error/20 text-error px-3 py-1 rounded border border-error/40 font-bold";
                 } else if (result.status === "OFFLINE_DEPENDENCY_MISSING") {
                     statusBadge.innerText = "STATUS: BLOCKED (DEPENDENCY MISSING)";
                     statusBadge.className = "font-mono text-xs bg-error/20 text-error px-3 py-1 rounded border border-error/40 font-bold";

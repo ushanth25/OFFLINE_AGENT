@@ -18,6 +18,19 @@ class DecisionEngine:
         """
         from backend.config import RAG_MIN_RELEVANCE_SCORE
 
+        if not image_analysis.strip() and not document_text.strip():
+            return {
+                "decision": "INSUFFICIENT_EVIDENCE",
+                "reason": "No physical inspection document or image media was uploaded as evidence. Automatic approval is strictly prohibited without verified input media.",
+                "detected_defect": "Unknown",
+                "severity": "Unknown",
+                "confidence": 0.0,
+                "sop_rules_used": [],
+                "evidence": [],
+                "missing_information": ["Inspection photograph or document media"],
+                "rag_audit": {"query": prompt, "retrieved_chunks": [], "threshold": RAG_MIN_RELEVANCE_SCORE, "accepted_rules": [], "rejected_ignored_rules": []}
+            }
+
         # Filter: only documents matching "SOP" in source, or document_type == "SOP"
         sop_rules_filtered = [r for r in sop_rules if r.get("document_type") == "SOP" or "sop" in r.get("source", "").lower()]
         
@@ -333,7 +346,11 @@ class DecisionEngine:
                 missing_info.append("Explicit pitting approval criteria")
             
         else:
-            if accepted_rules:
+            if not image_analysis.strip() and not document_text.strip():
+                decision = "INSUFFICIENT_EVIDENCE"
+                reason = "No physical inspection document or image media was uploaded as evidence. Automatic approval is strictly prohibited without verified input media."
+                missing_info.append("Inspection photograph or document media")
+            elif accepted_rules:
                 decision = "APPROVED"
                 reason = "No surface defects or threshold violations detected against local SOP standards."
             else:

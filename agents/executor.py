@@ -250,6 +250,38 @@ class AgentExecutorEngine:
             log_event("WORKSPACE", f"Staged input files in task sandbox: {', '.join(loaded_info)}")
             step_cursor += 1
 
+        # Check Vision Task Image Requirement
+        image_exts = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tiff"}
+        actual_image_files = []
+        for fn in file_names:
+            if Path(fn).suffix.lower() in image_exts:
+                try:
+                    fp = StorageService.get_task_file_path(task_id, fn)
+                    if fp.exists() and fp.stat().st_size > 0:
+                        actual_image_files.append(fn)
+                except Exception:
+                    pass
+
+        if (routing.get("task_type") == "vision_analysis" or routing.get("selected_agent") == "Vision Agent") and not actual_image_files:
+            for s in steps[step_cursor:]:
+                s["status"] = "BLOCKED"
+                s["result"] = "Halted: Input image file required"
+            log_event("VISION", "Halted workflow: Multi-modal vision analysis requires an uploaded image file.")
+            return {
+                "task_id": task_id,
+                "status": "INPUT_REQUIRED",
+                "prompt": prompt,
+                "uploaded_files": file_names,
+                "routing": routing,
+                "plan": plan,
+                "rag_sources": [],
+                "output_file": None,
+                "verification": {"status": "failed", "verdict": "INPUT REQUIRED ✗", "checks": [], "error": "No image file provided for multi-modal vision analysis."},
+                "execution_logs": execution_logs,
+                "total_duration_ms": int((time.time() - pipeline_start_time) * 1000),
+                "errors": ["Multi-modal vision analysis requires an uploaded image file (.jpg, .png, .webp). Please upload an image file before running the vision workflow."]
+            }
+
         # BRANCH 1: Coding Task Execution
         sandbox_execution_data = None
         if routing.get("has_code", False):
@@ -257,6 +289,26 @@ class AgentExecutorEngine:
             sandbox_execution_data = code_res.get("sandbox_execution", {})
             tools_called.append("read_file")
             tools_called.append("run_python_sandboxed")
+
+            if code_res.get("status") == "INPUT_REQUIRED":
+                for s in steps[step_cursor:]:
+                    s["status"] = "BLOCKED"
+                    s["result"] = "Halted: Input code file required"
+                return {
+                    "task_id": task_id,
+                    "status": "INPUT_REQUIRED",
+                    "prompt": prompt,
+                    "uploaded_files": file_names,
+                    "routing": routing,
+                    "plan": plan,
+                    "rag_sources": [],
+                    "output_file": None,
+                    "verification": {"status": "failed", "verdict": "INPUT REQUIRED ✗", "checks": [], "error": code_res.get("explanation")},
+                    "execution_logs": execution_logs,
+                    "total_duration_ms": int((time.time() - pipeline_start_time) * 1000),
+                    "errors": [code_res.get("explanation", "Code file required for debugging.")],
+                    "sandbox_execution": sandbox_execution_data
+                }
 
             # Code analyzed
             if step_cursor < len(steps):
@@ -274,9 +326,14 @@ class AgentExecutorEngine:
 
             # Sandbox execution
             sb_info = code_res.get("sandbox_execution", {})
-            sb_status = sb_info.get("status", "COMPLETED")
+            sb_status = sb_info.get("status", "FAILED")
             if step_cursor < len(steps):
-                steps[step_cursor]["status"] = "COMPLETED"
+                if sb_status in ["COMPLETED", "SUCCESS", "VERIFIED"]:
+                    steps[step_cursor]["status"] = "COMPLETED"
+                elif sb_status in ["UNAVAILABLE", "NOT_RUN"]:
+                    steps[step_cursor]["status"] = "NOT_RUN"
+                else:
+                    steps[step_cursor]["status"] = "FAILED"
                 steps[step_cursor]["timestamp"] = datetime.now().strftime("%H:%M:%S")
                 steps[step_cursor]["result"] = f"Sandbox Status: {sb_status} ({sb_info.get('sandbox', 'ISOLATED')})"
                 log_event("SANDBOX", f"Docker execution result: {sb_status}", {"info": sb_info})
@@ -705,6 +762,28 @@ class AgentExecutorEngine:
                 step_cursor += 1
             log_event("LLM_REASONER", f"Cross-modal reasoning completed by Qwen 3 8B in {synth_ms}ms.", {"generated_chars": len(analysis_synthesis)})
 
+            # Check for INSUFFICIENT_EVIDENCE
+            if decision_res.get("decision") == "INSUFFICIENT_EVIDENCE":
+                errors.append("INSUFFICIENT_EVIDENCE: No physical inspection document or image evidence provided.")
+                for s in steps[step_cursor:]:
+                    s["status"] = "BLOCKED"
+                    s["result"] = "Halted: Insufficient evidence"
+                return {
+                    "task_id": task_id,
+                    "status": "INSUFFICIENT_EVIDENCE",
+                    "prompt": prompt,
+                    "uploaded_files": file_names,
+                    "routing": routing,
+                    "plan": {"goal": prompt, "steps": steps},
+                    "rag_sources": rag_sources_api,
+                    "output_file": None,
+                    "verification": {"status": "failed", "verdict": "INSUFFICIENT EVIDENCE ✗", "checks": [], "error": "No physical inspection document or image evidence provided."},
+                    "sandbox_execution": sandbox_execution_data,
+                    "execution_logs": execution_logs,
+                    "total_duration_ms": int((time.time() - pipeline_start_time) * 1000),
+                    "errors": errors
+                }
+
             # 9. Generate DOCX Output (initially marked pending verification)
             docx_start = time.time()
             findings_list = decision_res["evidence"]
@@ -774,11 +853,13 @@ class AgentExecutorEngine:
                     errors.append(verification_result.get("error", "Verification failed"))
                 step_cursor += 1
 
-        is_success = (not errors) and (verification_result.get("status") == "passed" if output_file_name else True)
+        is_success = (not errors) and (output_file_name is not None) and (verification_result.get("status") == "passed")
         if is_success:
             final_status = "COMPLETED"
         elif verification_result.get("status") == "failed" and output_file_name:
             final_status = "VERIFICATION_FAILED"
+        elif errors:
+            final_status = "FAILED"
         else:
             final_status = "FAILED"
 

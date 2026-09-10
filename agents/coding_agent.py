@@ -64,7 +64,24 @@ class CodingAgent(BaseAgent):
                     except Exception:
                         pass
 
-        # 3. If no file uploaded, inspect prompt for embedded code
+        # 3. If no file uploaded, check if prompt is debugging vs code generation
+        prompt_lower = prompt.lower()
+        is_debug_task = any(kw in prompt_lower for kw in ["bug", "fix", "debug", "correct the code", "correct the file", "refactor existing", "syntax error"])
+
+        if is_debug_task and not source_code:
+            return {
+                "agent": self.name,
+                "model": f"Qwen 2.5 Coder 7B ({OLLAMA_CODE_MODEL})",
+                "source_file": None,
+                "source_code": "",
+                "fixed_code": "",
+                "explanation": "Code debugging and error correction tasks require an uploaded source code file (.py, .js, .cpp, etc.). Please upload a code file.",
+                "sandbox_execution": {"status": "NOT_RUN", "return_code": -1, "output": "", "error": "No code file provided for debugging."},
+                "output_file": None,
+                "attempts_history": [],
+                "status": "INPUT_REQUIRED"
+            }
+
         if not source_code and ("def " in prompt or "class " in prompt or "import " in prompt or "function" in prompt or "var " in prompt):
             source_code = prompt
             source_file_name = "script.py"

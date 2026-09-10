@@ -47,10 +47,9 @@ class TaskRouter:
                 has_presentation = True
 
         prompt_lower = prompt.lower()
+        requested_vision = any(kw in prompt_lower for kw in ["photo", "image", "picture", "visual", "gauge photo", "crack", "corrosion", "pitting", "crazing", "inclusion", "defect"])
         if any(kw in prompt_lower for kw in ["code", "bug", "python", "fix", "debug", "test", "function", "syntax", "refactor", "correct", "error", "script", "program", "analyze the code", "analyse the code", "corrections", "factorial", "execute"]):
             has_code = True
-        if any(kw in prompt_lower for kw in ["photo", "image", "picture", "visual", "gauge photo", "crack", "corrosion", "pitting", "crazing", "inclusion", "defect"]):
-            has_images = True
         if any(kw in prompt_lower for kw in ["calculate", "formula", "arithmetic", "density", "compute"]):
             has_calculation = True
         if any(kw in prompt_lower for kw in ["excel", "xlsx", "spreadsheet", "table analysis", "sheet"]):
@@ -83,12 +82,12 @@ class TaskRouter:
             selected_model = f"Qwen 3 8B (Text) + Qwen 2.5-VL 3B (Vision) + nomic-embed-text (RAG)"
             reason = "PDF report and inspection image detected; activating multimodal visual extraction, SOP retrieval, and reasoning synthesis."
             visual_detected = True
-        elif has_images:
+        elif has_images or requested_vision:
             task_type = "vision_analysis"
             selected_agent = "Vision Agent"
             selected_model = f"Qwen 2.5-VL 3B ({OLLAMA_VISION_MODEL})"
-            reason = "Visual inspection image detected; activating vision model for defect detection and OCR extraction."
-            visual_detected = True
+            reason = "Visual inspection image task requested; activating vision model for defect detection and OCR extraction."
+            visual_detected = has_images
         else:
             task_type = "document_analysis"
             selected_agent = "Document Agent"
