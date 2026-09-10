@@ -26,22 +26,23 @@ class OutputVerifier:
         # Extra verification rule for coding tasks: Syntax alone is NOT enough!
         if task_type == "coding_task":
             if sandbox_execution:
-                if sandbox_execution.get("status") == "UNAVAILABLE":
+                sb_st = sandbox_execution.get("status")
+                if sb_st in ["UNAVAILABLE", "ENGINE_NOT_RUNNING", "NOT_RUN"]:
                     return {
-                        "status": "failed",
-                        "verdict": "VERIFICATION FAILED ✗",
+                        "status": "not_run",
+                        "verdict": "NOT RUN (SANDBOX UNAVAILABLE) ✗",
                         "checks": result.get("checks", []),
                         "file": output_filename,
-                        "error": "Docker sandbox is unavailable. Code verification failed."
+                        "error": "Docker sandbox is unavailable (Docker Engine not running). Code sandbox execution was NOT_RUN."
                     }
                 ret_code = sandbox_execution.get("return_code", -1)
                 if ret_code != 0:
                     return {
                         "status": "failed",
-                        "verdict": "VERIFICATION FAILED ✗",
+                        "verdict": "EXECUTION FAILED ✗",
                         "checks": result.get("checks", []),
                         "file": output_filename,
-                        "error": f"Docker sandbox test execution failed (return code {ret_code})."
+                        "error": f"Docker sandbox test execution failed (return code {ret_code}): {sandbox_execution.get('error', 'Execution failed')}"
                     }
 
         if result.get("status") == "passed":

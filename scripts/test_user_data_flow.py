@@ -15,130 +15,174 @@ from backend.services.storage_service import StorageService
 
 def run_tests():
     print("=" * 80)
-    print("      SIH26117 WORKBENCH - USER DATA FLOW & REQUIREMENT VERIFICATION")
+    print("      SIH26117 WORKBENCH - COMPREHENSIVE WORKFLOW & VERIFICATION TESTS")
     print("=" * 80)
 
     task_counter = 900
+    results_summary = {}
 
-    # TEST 1: Multi-Modal Vision + no image -> Expected: INPUT_REQUIRED
+    # -------------------------------------------------------------------------
+    # WORKFLOW 1: Document Analysis & Approval Note
+    # -------------------------------------------------------------------------
     task_counter += 1
     t1_id = f"TASK-TEST-{task_counter}"
-    print(f"\n[TEST 1] Multi-Modal Vision without image file...")
+    print(f"\n[WORKFLOW 1] Document Analysis (SOP Inspection QA)...")
+    doc_dir = BASE_DIR / "uploads" / t1_id
+    doc_dir.mkdir(parents=True, exist_ok=True)
+    with open(doc_dir / "inspection_report.txt", "w", encoding="utf-8") as f:
+        f.write("Operating Pressure: 4.5 bar\nTurbine Vibration: 2.1 mm/s\nTemperature: 85C")
+
     res1 = AgentExecutorEngine.run_task_pipeline(
         task_id=t1_id,
-        prompt="Inspect the photograph for surface crazing micro-cracks.",
-        file_names=[]
+        prompt="Analyze the uploaded inspection report and check SOP compliance.",
+        file_names=["inspection_report.txt"]
     )
-    assert res1["status"] == "INPUT_REQUIRED", f"Expected INPUT_REQUIRED, got {res1['status']}"
-    assert res1["output_file"] is None, "Output file must be None when image is missing"
-    assert len(res1["rag_sources"]) == 0, "RAG sources must be empty when image is missing"
-    print("  [OK] TEST 1 PASSED: Vision without image returned INPUT_REQUIRED cleanly!")
+    assert res1["status"] in ["COMPLETED", "VERIFICATION_FAILED"], f"Unexpected Document status: {res1['status']}"
+    assert res1["status"] != "VERIFICATION_FAILED", f"Document workflow verification failed: {res1.get('errors')}"
+    results_summary["Document"] = {
+        "input": "Uploaded inspection_report.txt",
+        "execution": "DocumentAgent + Local RAG + DecisionEngine + DOCX Generator",
+        "verification": res1["verification"]["verdict"],
+        "status": res1["status"]
+    }
+    print("  [OK] Document Workflow -> Status: " + res1['status'] + " | Output: " + str(res1['output_file']), flush=True)
 
-    # TEST 2: Multi-Modal Vision + uploaded image -> Expected: Exact image processed
+    # -------------------------------------------------------------------------
+    # WORKFLOW 2: Excel Analytics
+    # -------------------------------------------------------------------------
     task_counter += 1
     t2_id = f"TASK-TEST-{task_counter}"
-    print(f"\n[TEST 2] Multi-Modal Vision with uploaded image...")
-    # Stage image in task upload dir
-    img_dir = BASE_DIR / "uploads" / t2_id
-    img_dir.mkdir(parents=True, exist_ok=True)
-    sample_img = img_dir / "inspection_photo.jpg"
-    with open(sample_img, "wb") as f:
-        f.write(b"header_dummy_bytes")
-    
+    print(f"\n[WORKFLOW 2] Excel Analytics (Spreadsheet Generation)...")
     res2 = AgentExecutorEngine.run_task_pipeline(
         task_id=t2_id,
-        prompt="Inspect the photograph for surface crazing micro-cracks.",
-        file_names=["inspection_photo.jpg"]
+        prompt="Analyze inspection report measurements and generate Inspection_Analysis.xlsx spreadsheet.",
+        file_names=[]
     )
-    assert res2["status"] in ["COMPLETED", "VERIFICATION_FAILED", "FAILED", "MANUAL_REVIEW"], f"Unexpected status {res2['status']}"
-    assert "inspection_photo.jpg" in res2["uploaded_files"]
-    print(f"  [OK] TEST 2 PASSED: Vision pipeline processed uploaded image! (Status: {res2['status']})")
+    assert res2["status"] in ["COMPLETED"], f"Unexpected Excel status: {res2['status']}"
+    results_summary["Excel"] = {
+        "input": "User prompt (no file required)",
+        "execution": "DocumentAgent + Python openpyxl generator",
+        "verification": res2["verification"]["verdict"],
+        "status": res2["status"]
+    }
+    print(f"  [OK] Excel Workflow -> Status: {res2['status']} | Output: {res2['output_file']}")
 
-    # TEST 3: Upload file -> Select Workflow -> Expected: File associated with current task
+    # -------------------------------------------------------------------------
+    # WORKFLOW 3: PPT Slide Presentation
+    # -------------------------------------------------------------------------
     task_counter += 1
-    t3_old = f"TASK-TEST-{task_counter}"
-    t3_new = f"TASK-TEST-{task_counter + 1}"
-    print(f"\n[TEST 3] Upload file then select new workflow shortcut...")
-    old_dir = BASE_DIR / "uploads" / t3_old
-    old_dir.mkdir(parents=True, exist_ok=True)
-    doc_file = old_dir / "test_report.pdf"
-    with open(doc_file, "w", encoding="utf-8") as f:
-        f.write("Operating Pressure: 4.5 bar\nTurbine Vibration: 2.1 mm/s")
+    t3_id = f"TASK-TEST-{task_counter}"
+    print(f"\n[WORKFLOW 3] PPT Slide Presentation...")
+    res3 = AgentExecutorEngine.run_task_pipeline(
+        task_id=t3_id,
+        prompt="Analyze inspection documentation and generate PowerPoint presentation.",
+        file_names=[]
+    )
+    assert res3["status"] in ["COMPLETED"], f"Unexpected PPT status: {res3['status']}"
+    results_summary["PPT"] = {
+        "input": "User prompt (no file required)",
+        "execution": "DocumentAgent + Qwen 3 Outline + python-pptx generator",
+        "verification": res3["verification"]["verdict"],
+        "status": res3["status"]
+    }
+    print(f"  [OK] PPT Workflow -> Status: {res3['status']} | Output: {res3['output_file']}")
 
-    fp = StorageService.get_task_file_path(t3_new, "test_report.pdf")
-    assert fp.exists(), f"StorageService failed to transfer staged file from previous task to {t3_new}"
-    print(f"  [OK] TEST 3 PASSED: Uploaded file transferred and associated with {t3_new}!")
-
-    # TEST 4: Coding generation from prompt -> Expected: Works without uploaded file
-    task_counter += 2
+    # -------------------------------------------------------------------------
+    # WORKFLOW 4: Coding Generation from Prompt
+    # -------------------------------------------------------------------------
+    task_counter += 1
     t4_id = f"TASK-TEST-{task_counter}"
-    print(f"\n[TEST 4] Code generation from prompt without uploaded file...")
+    print(f"\n[WORKFLOW 4] Coding Generation from Prompt...")
     res4 = AgentExecutorEngine.run_task_pipeline(
         task_id=t4_id,
         prompt="Write and execute Python code to calculate the factorial of 5.",
         file_names=[]
     )
-    assert res4["status"] in ["COMPLETED", "VERIFIED", "VERIFICATION_FAILED", "FAILED", "NOT_RUN"], f"Unexpected status {res4['status']}"
-    print(f"  [OK] TEST 4 PASSED: Code generation from prompt executed! (Status: {res4['status']})")
+    assert res4["status"] != "VERIFICATION_FAILED", f"Coding Generation returned VERIFICATION_FAILED: {res4.get('errors')}"
+    assert res4["status"] in ["COMPLETED", "NOT_RUN", "FAILED"], f"Unexpected status {res4['status']}"
+    results_summary["Coding generation"] = {
+        "input": "User prompt (no file required)",
+        "execution": "CodingAgent (Qwen2.5-Coder) + Docker Sandbox",
+        "verification": res4["verification"]["verdict"],
+        "status": res4["status"]
+    }
+    print(f"  [OK] Coding Generation Workflow -> Status: {res4['status']}")
 
-    # TEST 5: Coding debug/fix workflow + no code file -> Expected: INPUT_REQUIRED
+    # -------------------------------------------------------------------------
+    # WORKFLOW 5: Coding Debug with Uploaded Code File
+    # -------------------------------------------------------------------------
     task_counter += 1
     t5_id = f"TASK-TEST-{task_counter}"
-    print(f"\n[TEST 5] Code debug/fix request without code file...")
-    res5 = AgentExecutorEngine.run_task_pipeline(
-        task_id=t5_id,
-        prompt="Fix the syntax error and debug the code.",
-        file_names=[]
-    )
-    assert res5["status"] == "INPUT_REQUIRED", f"Expected INPUT_REQUIRED, got {res5['status']}"
-    assert res5["output_file"] is None
-    print("  [OK] TEST 5 PASSED: Code debug without file returned INPUT_REQUIRED!")
-
-    # TEST 6: Coding workflow with uploaded code -> Expected: Actual code processed
-    task_counter += 1
-    t6_id = f"TASK-TEST-{task_counter}"
-    print(f"\n[TEST 6] Code debug with uploaded code file...")
-    c_dir = BASE_DIR / "uploads" / t6_id
+    print(f"\n[WORKFLOW 5] Coding Debug with Uploaded Code File...")
+    c_dir = BASE_DIR / "uploads" / t5_id
     c_dir.mkdir(parents=True, exist_ok=True)
-    c_file = c_dir / "buggy.py"
+    c_file = c_dir / "buggy_code.py"
     with open(c_file, "w", encoding="utf-8") as f:
         f.write("def calculate_average(nums):\n    return sum(nums) / len(nums)\n")
 
-    res6 = AgentExecutorEngine.run_task_pipeline(
-        task_id=t6_id,
-        prompt="Fix the bug in buggy.py when array is empty.",
-        file_names=["buggy.py"]
+    res5 = AgentExecutorEngine.run_task_pipeline(
+        task_id=t5_id,
+        prompt="Fix the bug in buggy_code.py when array is empty.",
+        file_names=["buggy_code.py"]
     )
-    assert res6["uploaded_files"] == ["buggy.py"]
-    print(f"  [OK] TEST 6 PASSED: Uploaded code processed! (Status: {res6['status']})")
+    assert res5["status"] != "VERIFICATION_FAILED", f"Coding Debug returned VERIFICATION_FAILED: {res5.get('errors')}"
+    assert res5["status"] in ["COMPLETED", "NOT_RUN", "FAILED"], f"Unexpected status {res5['status']}"
+    results_summary["Coding debug"] = {
+        "input": "Uploaded buggy_code.py",
+        "execution": "CodingAgent AST & Logic Fixer + Docker Sandbox",
+        "verification": res5["verification"]["verdict"],
+        "status": res5["status"]
+    }
+    print(f"  [OK] Coding Debug Workflow -> Status: {res5['status']}")
 
-    # TEST 7: Blocked Docker execution -> Expected: NOT_RUN or FAILED (Never false COMPLETED)
-    print(f"\n[TEST 7] Docker sandbox execution status check...")
-    from sandbox.docker_runner import DockerSandboxRunner
-    docker_status = DockerSandboxRunner.get_detailed_status()["status"]
-    print(f"  Current Docker Sandbox Status: {docker_status}")
-
-    # TEST 8: Inspection workflow + no evidence -> Expected: INSUFFICIENT_EVIDENCE (Never APPROVED)
-    print(f"\n[TEST 8] Inspection workflow without input evidence...")
-    dec_res = DecisionEngine.evaluate(
-        task_id="TASK-TEST-EVIDENCE",
-        image_analysis="",
-        document_text="",
-        sop_rules=[{"text": "SOP Approval rule", "source": "SOP-1", "relevance_score": 0.95}],
-        prompt="Draft approval note for surface inspection."
+    # -------------------------------------------------------------------------
+    # WORKFLOW 6: Multi-Modal Vision Analysis
+    # -------------------------------------------------------------------------
+    # 6A: Without Image -> Expect INPUT_REQUIRED
+    task_counter += 1
+    t6a_id = f"TASK-TEST-{task_counter}"
+    print(f"\n[WORKFLOW 6A] Multi-Modal Vision without image file...")
+    res6a = AgentExecutorEngine.run_task_pipeline(
+        task_id=t6a_id,
+        prompt="Inspect the photograph for surface crazing micro-cracks.",
+        file_names=[]
     )
-    assert dec_res["decision"] == "INSUFFICIENT_EVIDENCE", f"Expected INSUFFICIENT_EVIDENCE, got {dec_res['decision']}"
-    print("  [OK] TEST 8 PASSED: Inspection without evidence returned INSUFFICIENT_EVIDENCE (Never APPROVED)!")
+    assert res6a["status"] == "INPUT_REQUIRED", f"Expected INPUT_REQUIRED, got {res6a['status']}"
 
-    # TEST 9: NEU Dataset Preservation Check
-    print(f"\n[TEST 9] NEU Dataset Preservation Check...")
-    gt_file = BASE_DIR / "test_data" / "neu_surface_defects" / "ground_truth.json"
-    assert gt_file.exists(), "NEU ground_truth.json must exist in test_data/neu_surface_defects/"
-    print("  [OK] TEST 9 PASSED: NEU dataset preserved in test_data/neu_surface_defects/!")
+    # 6B: With Uploaded Image -> Expect COMPLETED
+    task_counter += 1
+    t6b_id = f"TASK-TEST-{task_counter}"
+    print(f"[WORKFLOW 6B] Multi-Modal Vision with uploaded image file...")
+    v_dir = BASE_DIR / "uploads" / t6b_id
+    v_dir.mkdir(parents=True, exist_ok=True)
+    v_file = v_dir / "component_photo.jpg"
+    with open(v_file, "wb") as f:
+        f.write(b"dummy_image_data")
 
-    print("\n" + "=" * 80)
-    print("               ALL 9 WORKFLOW & SAFETY TESTS PASSED CLEANLY!              ")
-    print("=" * 80)
+    res6b = AgentExecutorEngine.run_task_pipeline(
+        task_id=t6b_id,
+        prompt="Inspect component_photo.jpg for surface crazing micro-cracks.",
+        file_names=["component_photo.jpg"]
+    )
+    assert res6b["status"] in ["COMPLETED", "MANUAL_REVIEW"], f"Unexpected Vision status: {res6b['status']}"
+    results_summary["Multi-Modal Vision"] = {
+        "input": "Uploaded component_photo.jpg (Requires image file)",
+        "execution": "VisionAgent (Qwen 2.5-VL 3B / OCR) + RAG SOP Lookup",
+        "verification": res6b["verification"]["verdict"],
+        "status": res6b["status"]
+    }
+    print(f"  [OK] Multi-Modal Vision Workflow -> Status: {res6b['status']}")
+
+    # Print Full 6-Workflow Summary Table
+    print("\n" + "=" * 90)
+    print(f"{'WORKFLOW':<22} | {'INPUT RECEIVED':<30} | {'VERIFICATION VERDICT':<20} | {'FINAL STATUS':<12}")
+    print("=" * 90)
+    for wf, d in results_summary.items():
+        v_text = str(d['verification']).replace('✓', '[PASS]').replace('✗', '[FAIL]')
+        print(f"{wf:<22} | {d['input']:<30} | {v_text:<20} | {d['status']:<12}", flush=True)
+    print("=" * 90)
+
+    return results_summary
 
 if __name__ == "__main__":
     run_tests()

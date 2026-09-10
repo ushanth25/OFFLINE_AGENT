@@ -856,6 +856,8 @@ class AgentExecutorEngine:
         is_success = (not errors) and (output_file_name is not None) and (verification_result.get("status") == "passed")
         if is_success:
             final_status = "COMPLETED"
+        elif verification_result.get("status") == "not_run" or (sandbox_execution_data and sandbox_execution_data.get("status") in ["UNAVAILABLE", "ENGINE_NOT_RUNNING", "NOT_RUN"]):
+            final_status = "NOT_RUN"
         elif verification_result.get("status") == "failed" and output_file_name:
             final_status = "VERIFICATION_FAILED"
         elif errors:
