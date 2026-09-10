@@ -1,0 +1,338 @@
+[
+  {
+    "image_id": "crazing_241",
+    "filename": "crazing_241.jpg",
+    "relative_path": "crazing/crazing_241.jpg",
+    "expected_neu_class": "crazing",
+    "class_aliases": ["crazing", "craze", "cracking", "fine cracks", "micro-cracks"]
+  },
+  {
+    "image_id": "crazing_242",
+    "filename": "crazing_242.jpg",
+    "relative_path": "crazing/crazing_242.jpg",
+    "expected_neu_class": "crazing",
+    "class_aliases": ["crazing", "craze", "cracking", "fine cracks", "micro-cracks"]
+  },
+  {
+    "image_id": "crazing_243",
+    "filename": "crazing_243.jpg",
+    "relative_path": "crazing/crazing_243.jpg",
+    "expected_neu_class": "crazing",
+    "class_aliases": ["crazing", "craze", "cracking", "fine cracks", "micro-cracks"]
+  },
+  {
+    "image_id": "crazing_244",
+    "filename": "crazing_244.jpg",
+    "relative_path": "crazing/crazing_244.jpg",
+    "expected_neu_class": "crazing",
+    "class_aliases": ["crazing", "craze", "cracking", "fine cracks", "micro-cracks"]
+  },
+  {
+    "image_id": "crazing_245",
+    "filename": "crazing_245.jpg",
+    "relative_path": "crazing/crazing_245.jpg",
+    "expected_neu_class": "crazing",
+    "class_aliases": ["crazing", "craze", "cracking", "fine cracks", "micro-cracks"]
+  },
+  {
+    "image_id": "crazing_246",
+    "filename": "crazing_246.jpg",
+    "relative_path": "crazing/crazing_246.jpg",
+    "expected_neu_class": "crazing",
+    "class_aliases": ["crazing", "craze", "cracking", "fine cracks", "micro-cracks"]
+  },
+  {
+    "image_id": "crazing_247",
+    "filename": "crazing_247.jpg",
+    "relative_path": "crazing/crazing_247.jpg",
+    "expected_neu_class": "crazing",
+    "class_aliases": ["crazing", "craze", "cracking", "fine cracks", "micro-cracks"]
+  },
+  {
+    "image_id": "crazing_248",
+    "filename": "crazing_248.jpg",
+    "relative_path": "crazing/crazing_248.jpg",
+    "expected_neu_class": "crazing",
+    "class_aliases": ["crazing", "craze", "cracking", "fine cracks", "micro-cracks"]
+  },
+  {
+    "image_id": "inclusion_241",
+    "filename": "inclusion_241.jpg",
+    "relative_path": "inclusion/inclusion_241.jpg",
+    "expected_neu_class": "inclusion",
+    "class_aliases": ["inclusion", "inclusions", "foreign inclusion", "slag inclusion", "particle"]
+  },
+  {
+    "image_id": "inclusion_242",
+    "filename": "inclusion_242.jpg",
+    "relative_path": "inclusion/inclusion_242.jpg",
+    "expected_neu_class": "inclusion",
+    "class_aliases": ["inclusion", "inclusions", "foreign inclusion", "slag inclusion", "particle"]
+  },
+  {
+    "image_id": "inclusion_243",
+    "filename": "inclusion_243.jpg",
+    "relative_path": "inclusion/inclusion_243.jpg",
+    "expected_neu_class": "inclusion",
+    "class_aliases": ["inclusion", "inclusions", "foreign inclusion", "slag inclusion", "particle"]
+  },
+  {
+    "image_id": "inclusion_244",
+    "filename": "inclusion_244.jpg",
+    "relative_path": "inclusion/inclusion_244.jpg",
+    "expected_neu_class": "inclusion",
+    "class_aliases": ["inclusion", "inclusions", "foreign inclusion", "slag inclusion", "particle"]
+  },
+  {
+    "image_id": "inclusion_245",
+    "filename": "inclusion_245.jpg",
+    "relative_path": "inclusion/inclusion_245.jpg",
+    "expected_neu_class": "inclusion",
+    "class_aliases": ["inclusion", "inclusions", "foreign inclusion", "slag inclusion", "particle"]
+  },
+  {
+    "image_id": "inclusion_246",
+    "filename": "inclusion_246.jpg",
+    "relative_path": "inclusion/inclusion_246.jpg",
+    "expected_neu_class": "inclusion",
+    "class_aliases": ["inclusion", "inclusions", "foreign inclusion", "slag inclusion", "particle"]
+  },
+  {
+    "image_id": "inclusion_247",
+    "filename": "inclusion_247.jpg",
+    "relative_path": "inclusion/inclusion_247.jpg",
+    "expected_neu_class": "inclusion",
+    "class_aliases": ["inclusion", "inclusions", "foreign inclusion", "slag inclusion", "particle"]
+  },
+  {
+    "image_id": "inclusion_248",
+    "filename": "inclusion_248.jpg",
+    "relative_path": "inclusion/inclusion_248.jpg",
+    "expected_neu_class": "inclusion",
+    "class_aliases": ["inclusion", "inclusions", "foreign inclusion", "slag inclusion", "particle"]
+  },
+  {
+    "image_id": "patches_241",
+    "filename": "patches_241.jpg",
+    "relative_path": "patches/patches_241.jpg",
+    "expected_neu_class": "patches",
+    "class_aliases": ["patches", "patch", "patching", "surface patch"]
+  },
+  {
+    "image_id": "patches_242",
+    "filename": "patches_242.jpg",
+    "relative_path": "patches/patches_242.jpg",
+    "expected_neu_class": "patches",
+    "class_aliases": ["patches", "patch", "patching", "surface patch"]
+  },
+  {
+    "image_id": "patches_243",
+    "filename": "patches_243.jpg",
+    "relative_path": "patches/patches_243.jpg",
+    "expected_neu_class": "patches",
+    "class_aliases": ["patches", "patch", "patching", "surface patch"]
+  },
+  {
+    "image_id": "patches_244",
+    "filename": "patches_244.jpg",
+    "relative_path": "patches/patches_244.jpg",
+    "expected_neu_class": "patches",
+    "class_aliases": ["patches", "patch", "patching", "surface patch"]
+  },
+  {
+    "image_id": "patches_245",
+    "filename": "patches_245.jpg",
+    "relative_path": "patches/patches_245.jpg",
+    "expected_neu_class": "patches",
+    "class_aliases": ["patches", "patch", "patching", "surface patch"]
+  },
+  {
+    "image_id": "patches_246",
+    "filename": "patches_246.jpg",
+    "relative_path": "patches/patches_246.jpg",
+    "expected_neu_class": "patches",
+    "class_aliases": ["patches", "patch", "patching", "surface patch"]
+  },
+  {
+    "image_id": "patches_247",
+    "filename": "patches_247.jpg",
+    "relative_path": "patches/patches_247.jpg",
+    "expected_neu_class": "patches",
+    "class_aliases": ["patches", "patch", "patching", "surface patch"]
+  },
+  {
+    "image_id": "patches_248",
+    "filename": "patches_248.jpg",
+    "relative_path": "patches/patches_248.jpg",
+    "expected_neu_class": "patches",
+    "class_aliases": ["patches", "patch", "patching", "surface patch"]
+  },
+  {
+    "image_id": "pitted_surface_241",
+    "filename": "pitted_surface_241.jpg",
+    "relative_path": "pitted_surface/pitted_surface_241.jpg",
+    "expected_neu_class": "pitted_surface",
+    "class_aliases": ["pitted_surface", "pitted surface", "pitted_surfaces", "pitting", "pitted", "pits"]
+  },
+  {
+    "image_id": "pitted_surface_242",
+    "filename": "pitted_surface_242.jpg",
+    "relative_path": "pitted_surface/pitted_surface_242.jpg",
+    "expected_neu_class": "pitted_surface",
+    "class_aliases": ["pitted_surface", "pitted surface", "pitted_surfaces", "pitting", "pitted", "pits"]
+  },
+  {
+    "image_id": "pitted_surface_243",
+    "filename": "pitted_surface_243.jpg",
+    "relative_path": "pitted_surface/pitted_surface_243.jpg",
+    "expected_neu_class": "pitted_surface",
+    "class_aliases": ["pitted_surface", "pitted surface", "pitted_surfaces", "pitting", "pitted", "pits"]
+  },
+  {
+    "image_id": "pitted_surface_244",
+    "filename": "pitted_surface_244.jpg",
+    "relative_path": "pitted_surface/pitted_surface_244.jpg",
+    "expected_neu_class": "pitted_surface",
+    "class_aliases": ["pitted_surface", "pitted surface", "pitted_surfaces", "pitting", "pitted", "pits"]
+  },
+  {
+    "image_id": "pitted_surface_245",
+    "filename": "pitted_surface_245.jpg",
+    "relative_path": "pitted_surface/pitted_surface_245.jpg",
+    "expected_neu_class": "pitted_surface",
+    "class_aliases": ["pitted_surface", "pitted surface", "pitted_surfaces", "pitting", "pitted", "pits"]
+  },
+  {
+    "image_id": "pitted_surface_246",
+    "filename": "pitted_surface_246.jpg",
+    "relative_path": "pitted_surface/pitted_surface_246.jpg",
+    "expected_neu_class": "pitted_surface",
+    "class_aliases": ["pitted_surface", "pitted surface", "pitted_surfaces", "pitting", "pitted", "pits"]
+  },
+  {
+    "image_id": "pitted_surface_247",
+    "filename": "pitted_surface_247.jpg",
+    "relative_path": "pitted_surface/pitted_surface_247.jpg",
+    "expected_neu_class": "pitted_surface",
+    "class_aliases": ["pitted_surface", "pitted surface", "pitted_surfaces", "pitting", "pitted", "pits"]
+  },
+  {
+    "image_id": "pitted_surface_248",
+    "filename": "pitted_surface_248.jpg",
+    "relative_path": "pitted_surface/pitted_surface_248.jpg",
+    "expected_neu_class": "pitted_surface",
+    "class_aliases": ["pitted_surface", "pitted surface", "pitted_surfaces", "pitting", "pitted", "pits"]
+  },
+  {
+    "image_id": "rolled-in_scale_241",
+    "filename": "rolled-in_scale_241.jpg",
+    "relative_path": "rolled_in_scale/rolled-in_scale_241.jpg",
+    "expected_neu_class": "rolled_in_scale",
+    "class_aliases": ["rolled_in_scale", "rolled in scale", "rolled-in scale", "rolled-in_scale", "scale", "mill scale"]
+  },
+  {
+    "image_id": "rolled-in_scale_242",
+    "filename": "rolled-in_scale_242.jpg",
+    "relative_path": "rolled_in_scale/rolled-in_scale_242.jpg",
+    "expected_neu_class": "rolled_in_scale",
+    "class_aliases": ["rolled_in_scale", "rolled in scale", "rolled-in scale", "rolled-in_scale", "scale", "mill scale"]
+  },
+  {
+    "image_id": "rolled-in_scale_243",
+    "filename": "rolled-in_scale_243.jpg",
+    "relative_path": "rolled_in_scale/rolled-in_scale_243.jpg",
+    "expected_neu_class": "rolled_in_scale",
+    "class_aliases": ["rolled_in_scale", "rolled in scale", "rolled-in scale", "rolled-in_scale", "scale", "mill scale"]
+  },
+  {
+    "image_id": "rolled-in_scale_244",
+    "filename": "rolled-in_scale_244.jpg",
+    "relative_path": "rolled_in_scale/rolled-in_scale_244.jpg",
+    "expected_neu_class": "rolled_in_scale",
+    "class_aliases": ["rolled_in_scale", "rolled in scale", "rolled-in scale", "rolled-in_scale", "scale", "mill scale"]
+  },
+  {
+    "image_id": "rolled-in_scale_245",
+    "filename": "rolled-in_scale_245.jpg",
+    "relative_path": "rolled_in_scale/rolled-in_scale_245.jpg",
+    "expected_neu_class": "rolled_in_scale",
+    "class_aliases": ["rolled_in_scale", "rolled in scale", "rolled-in scale", "rolled-in_scale", "scale", "mill scale"]
+  },
+  {
+    "image_id": "rolled-in_scale_246",
+    "filename": "rolled-in_scale_246.jpg",
+    "relative_path": "rolled_in_scale/rolled-in_scale_246.jpg",
+    "expected_neu_class": "rolled_in_scale",
+    "class_aliases": ["rolled_in_scale", "rolled in scale", "rolled-in scale", "rolled-in_scale", "scale", "mill scale"]
+  },
+  {
+    "image_id": "rolled-in_scale_247",
+    "filename": "rolled-in_scale_247.jpg",
+    "relative_path": "rolled_in_scale/rolled-in_scale_247.jpg",
+    "expected_neu_class": "rolled_in_scale",
+    "class_aliases": ["rolled_in_scale", "rolled in scale", "rolled-in scale", "rolled-in_scale", "scale", "mill scale"]
+  },
+  {
+    "image_id": "rolled-in_scale_248",
+    "filename": "rolled-in_scale_248.jpg",
+    "relative_path": "rolled_in_scale/rolled-in_scale_248.jpg",
+    "expected_neu_class": "rolled_in_scale",
+    "class_aliases": ["rolled_in_scale", "rolled in scale", "rolled-in scale", "rolled-in_scale", "scale", "mill scale"]
+  },
+  {
+    "image_id": "scratches_241",
+    "filename": "scratches_241.jpg",
+    "relative_path": "scratches/scratches_241.jpg",
+    "expected_neu_class": "scratches",
+    "class_aliases": ["scratches", "scratch", "scratching", "abrasion"]
+  },
+  {
+    "image_id": "scratches_242",
+    "filename": "scratches_242.jpg",
+    "relative_path": "scratches/scratches_242.jpg",
+    "expected_neu_class": "scratches",
+    "class_aliases": ["scratches", "scratch", "scratching", "abrasion"]
+  },
+  {
+    "image_id": "scratches_243",
+    "filename": "scratches_243.jpg",
+    "relative_path": "scratches/scratches_243.jpg",
+    "expected_neu_class": "scratches",
+    "class_aliases": ["scratches", "scratch", "scratching", "abrasion"]
+  },
+  {
+    "image_id": "scratches_244",
+    "filename": "scratches_244.jpg",
+    "relative_path": "scratches/scratches_244.jpg",
+    "expected_neu_class": "scratches",
+    "class_aliases": ["scratches", "scratch", "scratching", "abrasion"]
+  },
+  {
+    "image_id": "scratches_245",
+    "filename": "scratches_245.jpg",
+    "relative_path": "scratches/scratches_245.jpg",
+    "expected_neu_class": "scratches",
+    "class_aliases": ["scratches", "scratch", "scratching", "abrasion"]
+  },
+  {
+    "image_id": "scratches_246",
+    "filename": "scratches_246.jpg",
+    "relative_path": "scratches/scratches_246.jpg",
+    "expected_neu_class": "scratches",
+    "class_aliases": ["scratches", "scratch", "scratching", "abrasion"]
+  },
+  {
+    "image_id": "scratches_247",
+    "filename": "scratches_247.jpg",
+    "relative_path": "scratches/scratches_247.jpg",
+    "expected_neu_class": "scratches",
+    "class_aliases": ["scratches", "scratch", "scratching", "abrasion"]
+  },
+  {
+    "image_id": "scratches_248",
+    "filename": "scratches_248.jpg",
+    "relative_path": "scratches/scratches_248.jpg",
+    "expected_neu_class": "scratches",
+    "class_aliases": ["scratches", "scratch", "scratching", "abrasion"]
+  }
+]
