@@ -14,7 +14,7 @@ active_tasks: Dict[str, Dict[str, Any]] = {}
 @router.post("/tasks")
 @router.post("/api/tasks")
 def create_task(req: TaskRequest):
-    routing = TaskRouter.route_task(req.prompt, req.file_names)
+    routing = TaskRouter.route_task(req.prompt, req.file_names, workflow_type=req.workflow_type)
     plan = AgentPlanner.create_plan(req.prompt, routing)
 
     task_data = {
@@ -22,6 +22,7 @@ def create_task(req: TaskRequest):
         "status": "PENDING",
         "prompt": req.prompt,
         "uploaded_files": req.file_names,
+        "workflow_type": req.workflow_type,
         "routing": routing,
         "plan": plan,
         "rag_sources": [],
@@ -36,12 +37,15 @@ def create_task(req: TaskRequest):
 @router.post("/api/tasks/{task_id}/run")
 def run_task(task_id: str, req: Optional[TaskRequest] = None):
     try:
+        workflow_type = None
         if task_id in active_tasks:
             prompt = active_tasks[task_id]["prompt"]
             file_names = active_tasks[task_id]["uploaded_files"]
+            workflow_type = active_tasks[task_id].get("workflow_type")
         elif req:
             prompt = req.prompt
             file_names = req.file_names
+            workflow_type = req.workflow_type
         else:
             log = AuditService.get_task_log(task_id)
             if log:
@@ -50,7 +54,7 @@ def run_task(task_id: str, req: Optional[TaskRequest] = None):
             else:
                 raise HTTPException(status_code=404, detail=f"Task {task_id} not found.")
 
-        result = AgentExecutorEngine.run_task_pipeline(task_id, prompt, file_names)
+        result = AgentExecutorEngine.run_task_pipeline(task_id, prompt, file_names, workflow_type=workflow_type)
         active_tasks[task_id] = result
         return result
     except HTTPException:

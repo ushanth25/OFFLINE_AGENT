@@ -53,7 +53,7 @@ def test_valid_and_traversal_paths(tmp_path):
 
 # 3. Test Docker Engine Unavailable Refusal (Host Execution Disabled)
 def test_docker_unavailable_refusal(monkeypatch):
-    monkeypatch.setattr(DockerSandboxRunner, "is_docker_installed", classmethod(lambda cls, force_refresh=False: False))
+    monkeypatch.setattr(DockerSandboxRunner, "is_docker_installed", classmethod(lambda cls, *args, **kwargs: False))
     
     result = DockerSandboxRunner.run_python_code("print('hello')", timeout_seconds=2)
     assert result["success"] is False
@@ -63,8 +63,8 @@ def test_docker_unavailable_refusal(monkeypatch):
 
 # 4. Test Docker Sandbox Image Missing Refusal
 def test_docker_image_unavailable_refusal(monkeypatch):
-    monkeypatch.setattr(DockerSandboxRunner, "is_docker_installed", classmethod(lambda cls, force_refresh=False: True))
-    monkeypatch.setattr(DockerSandboxRunner, "is_image_available_locally", classmethod(lambda cls, image="python:3.10-slim": False))
+    monkeypatch.setattr(DockerSandboxRunner, "is_docker_installed", classmethod(lambda cls, *args, **kwargs: True))
+    monkeypatch.setattr(DockerSandboxRunner, "is_image_available_locally", classmethod(lambda cls, *args, **kwargs: False))
     
     result = DockerSandboxRunner.run_python_code("print('hello')", timeout_seconds=2)
     assert result["success"] is False
@@ -82,7 +82,11 @@ def test_network_connected_state_mocked(monkeypatch):
 
 # 6. Test Mocked Network Disconnected State
 def test_network_disconnected_state_mocked(monkeypatch):
+    import socket
     monkeypatch.setattr(OfflineDependencyValidator, "get_external_tcp_connections", classmethod(lambda cls: 0))
+    def mock_connect(*args, **kwargs):
+        raise OSError("Network unreachable")
+    monkeypatch.setattr(socket.socket, "connect", mock_connect)
 
     net_status = OfflineDependencyValidator.check_network_status()
     assert net_status["internet"] == "DISCONNECTED"

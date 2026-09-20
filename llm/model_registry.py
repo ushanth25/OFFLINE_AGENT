@@ -19,7 +19,7 @@ class ModelRegistry:
                 return "NOT AVAILABLE (Ollama Service Offline)"
             base_name = model_id.split(":")[0]
             if any(m == model_id or m.startswith(f"{base_name}:") or base_name in m for m in available_models):
-                return "ONLINE (Ollama Connected ✓)"
+                return "LOCAL READY (Ollama Connected ✓)"
             return f"NOT AVAILABLE (Model Not Downloaded - Run 'ollama pull {model_id}')"
 
         return {
@@ -51,7 +51,7 @@ class ModelRegistry:
                 "role": "Deterministic Multi-Step Safety Planner & Bounded Tool Orchestrator",
                 "type": "agent/planner",
                 "framework": "Built-in Rule Engine",
-                "status": "ONLINE (Deterministic Safety Engine ✓)",
+                "status": "LOCAL READY (Deterministic Safety Engine ✓)",
                 "parameters": "Rule-Based",
                 "quantization": "N/A",
                 "vram_mb": 0

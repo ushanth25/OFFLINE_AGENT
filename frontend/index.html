@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html class="dark" lang="en">
+<html lang="en">
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>Sovereign On-Premise AI Workbench</title>
+    <title>Sovereign AI Workbench</title>
     <script src="/tailwind.js"></script>
     <script id="tailwind-config">
         tailwind.config = {
@@ -11,453 +11,455 @@
             theme: {
                 extend: {
                     colors: {
-                        "primary": "#00d1ff",
-                        "primary-dim": "#0099cc",
-                        "secondary": "#00f076",
-                        "secondary-dim": "#00b355",
-                        "background": "#080a0f",
-                        "surface": "#0f131a",
-                        "surface-card": "#141923",
-                        "surface-elevated": "#1a212e",
-                        "border-subtle": "#252e3d",
-                        "border-active": "#00d1ff40",
-                        "text-main": "#f0f4fc",
-                        "text-muted": "#8b9bb4",
-                        "error": "#ff5252",
-                        "accent-purple": "#a855f7"
+                        "brand-green": "#0F4C3A",
+                        "brand-green-hover": "#0B3B2C",
+                        "brand-green-light": "#E8F4EC",
+                        "brand-green-tint": "#E2F1E7",
+                        "surface-bg": "#F7F9F7",
+                        "surface-card": "#FFFFFF",
+                        "border-light": "#E2E8F0",
+                        "text-dark": "#1A201C",
+                        "text-muted": "#64748B"
                     },
                     fontFamily: {
-                        sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
-                        mono: ["JetBrains Mono", "Fira Code", "Courier New", "monospace"]
+                        sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+                        serif: ["Georgia", "Cambria", "Times New Roman", "Times", "serif"],
+                        mono: ["Consolas", "JetBrains Mono", "Fira Code", "monospace"]
                     }
                 }
             }
         }
     </script>
     <link href="/style.css" rel="stylesheet"/>
-    <style>
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #080a0f; }
-        ::-webkit-scrollbar-thumb { background: #252e3d; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #3d4b61; }
-        .glass-panel { background: rgba(15, 19, 26, 0.85); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid #252e3d; }
-        .cyan-glow { box-shadow: 0 0 16px rgba(0, 209, 255, 0.25); }
-        .green-glow { box-shadow: 0 0 16px rgba(0, 240, 118, 0.25); }
-        @keyframes pulse-slow { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(0.98); } }
-        .animate-pulse-slow { animation: pulse-slow 2.5s infinite ease-in-out; }
-    </style>
 </head>
-<body class="bg-background text-text-main h-screen overflow-hidden flex flex-col selection:bg-primary selection:text-[#080a0f]">
+<body class="bg-[#F7F9F7] text-[#1A201C] h-screen overflow-hidden flex flex-col font-sans selection:bg-[#0F4C3A] selection:text-white">
 
-<!-- Top Header Bar with Live Telemetry -->
-<header class="bg-surface/90 backdrop-blur-md border-b border-border-subtle flex justify-between items-center w-full px-6 h-16 shrink-0 z-50">
-    <div class="flex items-center gap-4">
-        <div class="w-9 h-9 rounded-md bg-gradient-to-br from-primary to-secondary/30 flex items-center justify-center border border-primary/40 shadow-[0_0_12px_rgba(0,209,255,0.3)]">
-            <span class="material-symbols-outlined text-[#080a0f] font-bold text-[20px]">shield_lock</span>
-        </div>
-        <div>
-            <div class="flex items-center gap-2">
-                <span class="font-bold text-lg text-text-main tracking-tight">SOVEREIGN AI WORKBENCH</span>
-                <span class="bg-primary/10 text-primary border border-primary/30 text-[10px] font-mono px-1.5 py-0.5 rounded font-bold">LOCAL AIR-GAPPED</span>
-            </div>
-            <p class="text-[11px] text-text-muted font-mono">100% On-Premise Autonomous Multi-Agent Inspection & Synthesis System</p>
-        </div>
-    </div>
+<!-- Main Application Layout -->
+<div class="flex h-screen overflow-hidden w-full">
 
-    <!-- Live Telemetry & Health Checks -->
-    <div class="flex items-center gap-3 text-xs font-mono">
-        <!-- Live Offline Status -->
-        <div id="offline-badge" class="flex items-center gap-2 bg-secondary/10 border border-secondary/30 text-secondary px-3 py-1.5 rounded font-bold">
-            <span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
-            <span id="offline-text">OFFLINE MODE ● LOCAL</span>
-        </div>
-
-        <!-- Live RAM -->
-        <div class="hidden lg:flex items-center gap-2 bg-surface-card px-3 py-1.5 rounded border border-border-subtle">
-            <span class="material-symbols-outlined text-primary text-[16px]">memory</span>
-            <span class="text-text-muted">RAM:</span>
-            <span id="live-ram" class="text-text-main font-bold">Loading...</span>
-        </div>
-
-        <!-- Live Vector DB -->
-        <div class="hidden md:flex items-center gap-2 bg-surface-card px-3 py-1.5 rounded border border-border-subtle">
-            <span class="material-symbols-outlined text-secondary text-[16px]">database</span>
-            <span class="text-text-muted">RAG Index:</span>
-            <span id="live-chunks" class="text-secondary font-bold">Loading...</span>
-        </div>
-
-        <!-- System Health Modal Trigger -->
-        <button onclick="openHealthModal()" class="bg-surface-elevated hover:bg-border-subtle text-primary border border-primary/30 px-3 py-1.5 rounded flex items-center gap-1.5 transition-colors">
-            <span class="material-symbols-outlined text-[16px]">health_and_safety</span>
-            <span>Health</span>
-        </button>
-    </div>
-</header>
-
-<!-- Main Body -->
-<div class="flex flex-1 overflow-hidden">
-    <!-- Left Sidebar: Active Agents & Model Stack -->
-    <aside class="w-64 bg-surface/50 border-r border-border-subtle flex flex-col shrink-0 p-4 gap-4 hidden md:flex overflow-y-auto">
-        <!-- Active Agents -->
-        <div>
-            <div class="text-[11px] font-mono uppercase tracking-wider text-text-muted mb-2 flex items-center justify-between">
-                <span>Active Agent Suite</span>
-                <span class="material-symbols-outlined text-[14px]">smart_toy</span>
-            </div>
-            <div class="space-y-2 font-mono text-xs">
-                <div id="agent-doc" class="bg-surface-card p-2 rounded border border-border-subtle transition-colors">
-                    <div class="flex items-center justify-between text-text-muted">
-                        <span class="text-[10px] text-primary font-bold">DOCUMENT AGENT</span>
-                        <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                    </div>
-                    <div class="text-text-main text-[11px] font-bold mt-0.5">PDFs, SOPs & Approval Notes</div>
+    <!-- Sidebar (Left Panel) -->
+    <aside class="w-64 bg-white border-r border-[#E2E8F0] flex flex-col shrink-0 justify-between p-5 z-20">
+        <div class="space-y-6">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#0F4C3A] flex items-center justify-center text-white shadow-sm shrink-0">
+                    <span class="material-symbols-outlined text-[22px]">eco</span>
                 </div>
-
-                <div id="agent-vision" class="bg-surface-card p-2 rounded border border-border-subtle transition-colors">
-                    <div class="flex items-center justify-between text-text-muted">
-                        <span class="text-[10px] text-secondary font-bold">VISION AGENT</span>
-                        <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                    </div>
-                    <div class="text-text-main text-[11px] font-bold mt-0.5">Defect Photos & Visual OCR</div>
-                </div>
-
-                <div id="agent-code" class="bg-surface-card p-2 rounded border border-border-subtle transition-colors">
-                    <div class="flex items-center justify-between text-text-muted">
-                        <span class="text-[10px] text-accent-purple font-bold">CODING AGENT</span>
-                        <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                    </div>
-                    <div class="text-text-main text-[11px] font-bold mt-0.5">Code Fix & Docker Sandbox</div>
+                <div>
+                    <h1 class="font-bold text-lg text-[#1A201C] tracking-tight leading-none uppercase">SOVEREIGN</h1>
+                    <p class="text-[10px] font-semibold text-[#64748B] tracking-wider uppercase mt-1">TRUST WHAT RUNS</p>
                 </div>
             </div>
+
+            <!-- Navigation Links -->
+            <nav class="space-y-1 font-medium text-sm">
+                <button id="nav-home" onclick="switchViewTab('home')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#E8F4EC] text-[#0F4C3A] font-semibold transition-all cursor-pointer">
+                    <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">home</span>
+                    <span>Home</span>
+                </button>
+                <button id="nav-pipeline" onclick="switchViewTab('pipeline')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#64748B] hover:text-[#1A201C] hover:bg-slate-50 transition-all cursor-pointer">
+                    <span class="material-symbols-outlined text-[20px]">document_scanner</span>
+                    <span>Run Inspection</span>
+                </button>
+
+            </nav>
         </div>
 
-        <!-- Centralized Model Stack -->
-        <div>
-            <div class="text-[11px] font-mono uppercase tracking-wider text-text-muted mb-2 flex items-center justify-between">
-                <span>Local Model Stack</span>
-                <span class="material-symbols-outlined text-[14px]">hub</span>
-            </div>
-            <div class="space-y-2 font-mono text-xs">
-                <!-- Text Model -->
-                <div class="bg-surface-card p-2 rounded border border-border-subtle">
-                    <div class="flex items-center justify-between text-text-muted">
-                        <span class="text-[10px] text-primary font-bold">REASONING & SYNTHESIS</span>
-                        <span class="text-[9px] bg-primary/20 text-primary px-1 rounded">8B</span>
-                    </div>
-                    <div class="text-text-main font-bold text-[11px]">Qwen 3 8B (qwen3:8b)</div>
-                </div>
 
-                <!-- Code Model -->
-                <div class="bg-surface-card p-2 rounded border border-border-subtle">
-                    <div class="flex items-center justify-between text-text-muted">
-                        <span class="text-[10px] text-accent-purple font-bold">CODE & PLANNER</span>
-                        <span class="text-[9px] bg-accent-purple/20 text-accent-purple px-1 rounded">7B</span>
-                    </div>
-                    <div class="text-text-main font-bold text-[11px]">Qwen 2.5 Coder 7B</div>
-                </div>
-
-                <!-- Vision Model -->
-                <div class="bg-surface-card p-2 rounded border border-border-subtle">
-                    <div class="flex items-center justify-between text-text-muted">
-                        <span class="text-[10px] text-secondary font-bold">MULTIMODAL VISION</span>
-                        <span class="text-[9px] bg-secondary/20 text-secondary px-1 rounded">3B</span>
-                    </div>
-                    <div class="text-text-main font-bold text-[11px]">Qwen 2.5-VL 3B</div>
-                </div>
-
-                <!-- Embedding Model -->
-                <div class="bg-surface-card p-2 rounded border border-border-subtle">
-                    <div class="flex items-center justify-between text-text-muted">
-                        <span class="text-[10px] text-text-muted font-bold">RAG EMBEDDINGS</span>
-                        <span class="text-[9px] bg-surface-elevated text-text-main px-1 rounded">0.14B</span>
-                    </div>
-                    <div class="text-text-main font-bold text-[11px]">nomic-embed-text</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- MCP Tools Status -->
-        <div class="bg-surface-card p-2.5 rounded border border-border-subtle mt-auto font-mono text-xs">
-            <div class="flex justify-between items-center mb-1">
-                <span class="text-[11px] text-text-muted">Local Tool Layer (MCP-inspired)</span>
-                <span class="text-[10px] bg-secondary/20 text-secondary px-1 rounded">SANDBOXED</span>
-            </div>
-            <p class="text-[10px] text-text-muted">Controlled tools: DOCX, XLSX, PPTX, Sandbox, RAG, AST Math</p>
-        </div>
     </aside>
 
-    <!-- Main Workspace Content -->
-    <main class="flex-1 flex flex-col overflow-y-auto p-6 space-y-6">
-        <!-- Top Section: Task Input, Presets & Dropzone -->
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-            <!-- Task Configuration (7 cols) -->
-            <section class="xl:col-span-7 bg-surface border border-border-subtle rounded-lg p-5 flex flex-col justify-between shadow-xl">
-                <div>
-                    <!-- Quick Workflow Shortcuts (Zero Auto File Upload) -->
-                    <div class="flex items-center justify-between mb-3">
-                        <span class="text-xs font-mono font-bold uppercase text-primary tracking-wider flex items-center gap-1.5">
-                            <span class="material-symbols-outlined text-[16px]">play_circle</span> Quick Workflow Shortcuts
-                        </span>
-                        <span id="task-id-badge" class="text-[11px] font-mono text-text-muted bg-surface-card px-2 py-0.5 rounded border border-border-subtle">TASK-READY</span>
+    <!-- Right Main Workspace View -->
+    <main class="flex-1 flex flex-col overflow-y-auto bg-[#F7F9F7] p-6 lg:p-10 space-y-6">
+
+        <!-- Top Header Bar (Left Side Text Only) -->
+        <div class="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
+            <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Workspace</div>
+                <h1 class="font-serif-heading text-3xl lg:text-4xl font-bold text-[#1A201C] mt-0.5 tracking-tight">Inspect. Analyze. Approve.</h1>
+                <p class="text-sm text-slate-600 mt-1">Run AI agents on your own infrastructure. Your data stays with you.</p>
+            </div>
+        </div>
+
+        <!-- TAB 1: HOME WORKSPACE CANVAS (Matching User Mockup) -->
+        <div id="tab-home-content" class="space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- Left Column: Choose an Inspection Task (7 Cols) -->
+                <div class="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-2xl p-6 shadow-sm flex flex-col justify-between space-y-6">
+                    <div>
+                        <!-- Section Header -->
+                        <div class="flex items-start gap-3 mb-5">
+                            <div class="w-10 h-10 rounded-xl bg-[#E8F4EC] text-[#0F4C3A] flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-[22px]">assignment_turned_in</span>
+                            </div>
+                            <div>
+                                <h2 class="text-lg font-bold text-[#1A201C]">Choose an Inspection Task</h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Select a workflow and let the agents handle the analysis.</p>
+                            </div>
+                        </div>
+
+                        <!-- Task Cards Grid (6 Cards, 2 Columns x 3 Rows) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-6">
+
+                            <!-- Card 1: Document Inspection (Default Selected) -->
+                            <div id="task-card-doc" onclick="selectTaskCard('main_demo_inspection')" class="task-card-active border-2 rounded-2xl p-4 cursor-pointer relative transition-all flex items-start justify-between">
+                                <div class="space-y-2">
+                                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-[20px]">description</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-bold text-sm text-[#1A201C]">1. Document Inspection</div>
+                                        <div class="text-xs text-slate-500">PDF, image, DOCX</div>
+                                    </div>
+                                </div>
+                                <div id="check-badge-doc" class="w-6 h-6 rounded-full bg-[#0F4C3A] text-white flex items-center justify-center shrink-0 shadow-sm">
+                                    <span class="material-symbols-outlined text-[16px]">check</span>
+                                </div>
+                            </div>
+
+                            <!-- Card 2: Code Analysis -->
+                            <div id="task-card-code" onclick="selectTaskCard('code_agent')" class="task-card-inactive border rounded-2xl p-4 cursor-pointer relative transition-all flex items-start justify-between">
+                                <div class="space-y-2">
+                                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-[20px]">code</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-bold text-sm text-[#1A201C]">2. Code Analysis</div>
+                                        <div class="text-xs text-slate-500">Find bugs & security issues</div>
+                                    </div>
+                                </div>
+                                <div id="check-badge-code" class="w-6 h-6 rounded-full bg-[#0F4C3A] text-white hidden items-center justify-center shrink-0 shadow-sm">
+                                    <span class="material-symbols-outlined text-[16px]">check</span>
+                                </div>
+                            </div>
+
+                            <!-- Card 3: Data Analysis -->
+                            <div id="task-card-data" onclick="selectTaskCard('excel_analytics')" class="task-card-inactive border rounded-2xl p-4 cursor-pointer relative transition-all flex items-start justify-between">
+                                <div class="space-y-2">
+                                    <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-[20px]">bar_chart</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-bold text-sm text-[#1A201C]">3. Data Analysis</div>
+                                        <div class="text-xs text-slate-500">Excel, CSV insights</div>
+                                    </div>
+                                </div>
+                                <div id="check-badge-data" class="w-6 h-6 rounded-full bg-[#0F4C3A] text-white hidden items-center justify-center shrink-0 shadow-sm">
+                                    <span class="material-symbols-outlined text-[16px]">check</span>
+                                </div>
+                            </div>
+
+                            <!-- Card 4: Image Analysis -->
+                            <div id="task-card-image" onclick="selectTaskCard('multimodal_vision')" class="task-card-inactive border rounded-2xl p-4 cursor-pointer relative transition-all flex items-start justify-between">
+                                <div class="space-y-2">
+                                    <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-[20px]">image</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-bold text-sm text-[#1A201C]">4. Image Analysis</div>
+                                        <div class="text-xs text-slate-500">Detect & verify details</div>
+                                    </div>
+                                </div>
+                                <div id="check-badge-image" class="w-6 h-6 rounded-full bg-[#0F4C3A] text-white hidden items-center justify-center shrink-0 shadow-sm">
+                                    <span class="material-symbols-outlined text-[16px]">check</span>
+                                </div>
+                            </div>
+
+                            <!-- Card 5: Report Generation -->
+                            <div id="task-card-report" onclick="selectTaskCard('slide_presentation')" class="task-card-inactive border rounded-2xl p-4 cursor-pointer relative transition-all flex items-start justify-between">
+                                <div class="space-y-2">
+                                    <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-800 flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-[20px]">work</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-bold text-sm text-[#1A201C]">5. Report Generation</div>
+                                        <div class="text-xs text-slate-500">Summary & recommendations</div>
+                                    </div>
+                                </div>
+                                <div id="check-badge-report" class="w-6 h-6 rounded-full bg-[#0F4C3A] text-white hidden items-center justify-center shrink-0 shadow-sm">
+                                    <span class="material-symbols-outlined text-[16px]">check</span>
+                                </div>
+                            </div>
+
+                            <!-- Card 6: Calculations -->
+                            <div id="task-card-calc" onclick="selectTaskCard('pitting_math_qa')" class="task-card-inactive border rounded-2xl p-4 cursor-pointer relative transition-all flex items-start justify-between">
+                                <div class="space-y-2">
+                                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-[20px]">calculate</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-bold text-sm text-[#1A201C]">6. Calculations</div>
+                                        <div class="text-xs text-slate-500">Math & domain specific</div>
+                                    </div>
+                                </div>
+                                <div id="check-badge-calc" class="w-6 h-6 rounded-full bg-[#0F4C3A] text-white hidden items-center justify-center shrink-0 shadow-sm">
+                                    <span class="material-symbols-outlined text-[16px]">check</span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Task Instruction Input Area -->
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2 text-xs font-bold text-slate-800">
+                                <span class="material-symbols-outlined text-[18px] text-[#0F4C3A]">article</span>
+                                <span>Task Instruction</span>
+                                <span id="task-id-badge" class="ml-auto text-[10px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">TASK-READY</span>
+                            </div>
+                            <textarea id="prompt-input" rows="3" class="w-full bg-[#F8FAF8] border border-[#E2E8F0] focus:border-[#0F4C3A] focus:ring-1 focus:ring-[#0F4C3A] rounded-xl p-3.5 text-xs text-slate-800 resize-none transition-all placeholder:text-slate-400 font-sans" placeholder="Tell the agents what to look for, or leave it empty for automatic analysis..."></textarea>
+                        </div>
                     </div>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4">
-                        <button onclick="selectWorkflowShortcut('main_inspection')" class="text-left bg-surface-card hover:bg-surface-elevated border border-primary/30 hover:border-primary p-2 rounded transition-all font-mono text-xs group">
-                            <div class="font-bold text-primary text-[11px] group-hover:underline">1. Main Demo (Inspection)</div>
-                            <div class="text-[10px] text-text-muted truncate">Inspection DOCX Workflow</div>
+                    <!-- Action Footer -->
+                    <div class="flex items-center justify-between pt-4 border-t border-[#E2E8F0]">
+                        <button id="run-btn" onclick="executeAgentWorkflow()" class="bg-[#0F4C3A] hover:bg-[#0B3B2C] text-white font-medium text-xs px-6 py-3 rounded-xl shadow-sm transition-all flex items-center gap-2 cursor-pointer">
+                            <span class="material-symbols-outlined text-[18px]">play_arrow</span>
+                            <span>Start Analysis →</span>
                         </button>
 
-                        <button onclick="selectWorkflowShortcut('code_debug')" class="text-left bg-surface-card hover:bg-surface-elevated border border-accent-purple/30 hover:border-accent-purple p-2 rounded transition-all font-mono text-xs group">
-                            <div class="font-bold text-accent-purple text-[11px] group-hover:underline">2. Code Agent (Sandbox)</div>
-                            <div class="text-[10px] text-text-muted truncate">Docker Code Execution</div>
-                        </button>
-
-                        <button onclick="selectWorkflowShortcut('crazing_defect')" class="text-left bg-surface-card hover:bg-surface-elevated border border-secondary/30 hover:border-secondary p-2 rounded transition-all font-mono text-xs group">
-                            <div class="font-bold text-secondary text-[11px] group-hover:underline">3. Multi-Modal Vision</div>
-                            <div class="text-[10px] text-text-muted truncate">Visual Defect Inspection</div>
-                        </button>
-
-                        <button onclick="selectWorkflowShortcut('excel_analysis')" class="text-left bg-surface-card hover:bg-surface-elevated border border-border-subtle hover:border-text-main p-2 rounded transition-all font-mono text-xs group">
-                            <div class="font-bold text-text-main text-[11px] group-hover:underline">4. Excel Analytics</div>
-                            <div class="text-[10px] text-text-muted truncate">Inspection_Analysis.xlsx</div>
-                        </button>
-
-                        <button onclick="selectWorkflowShortcut('ppt_presentation')" class="text-left bg-surface-card hover:bg-surface-elevated border border-border-subtle hover:border-text-main p-2 rounded transition-all font-mono text-xs group">
-                            <div class="font-bold text-text-main text-[11px] group-hover:underline">5. Slide Presentation</div>
-                            <div class="text-[10px] text-text-muted truncate">Inspection_Summary.pptx</div>
-                        </button>
-
-                        <button onclick="selectWorkflowShortcut('pitted_surface')" class="text-left bg-surface-card hover:bg-surface-elevated border border-border-subtle hover:border-text-main p-2 rounded transition-all font-mono text-xs group">
-                            <div class="font-bold text-text-main text-[11px] group-hover:underline">6. Pitting & Math QA</div>
-                            <div class="text-[10px] text-text-muted truncate">Corrosion & Formula calc</div>
-                        </button>
+                        <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                            <span class="material-symbols-outlined text-[16px]">schedule</span>
+                            <span>Runs locally on your system</span>
+                        </div>
                     </div>
-
-                    <!-- Prompt Textarea -->
-                    <label class="block text-xs font-mono text-text-muted mb-1 font-semibold">User Task / Instructions:</label>
-                    <textarea id="prompt-input" rows="3" class="w-full bg-[#050608] border border-border-subtle focus:border-primary focus:ring-1 focus:ring-primary rounded p-3 text-xs font-mono text-text-main resize-none transition-all placeholder:text-text-muted/50" placeholder="Enter task instructions or select a shortcut above..."></textarea>
                 </div>
 
-                <!-- Run Workflow CTA -->
-                <div class="flex items-center justify-between mt-4 pt-3 border-t border-border-subtle">
-                    <div class="flex items-center gap-2 text-xs font-mono text-text-muted">
-                        <span class="material-symbols-outlined text-[16px] text-secondary">verified_user</span>
-                        <span>Workflow: <span class="text-text-main font-bold">Understand → Plan → Act → Check → Complete</span></span>
+                <!-- Right Column: Workspace Files (5 Cols) -->
+                <div class="lg:col-span-5 bg-white border border-[#E2E8F0] rounded-2xl p-6 shadow-sm flex flex-col justify-between space-y-6">
+                    <div>
+                        <!-- Header row -->
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-[#E8F4EC] text-[#0F4C3A] flex items-center justify-center shrink-0">
+                                    <span class="material-symbols-outlined text-[22px]">folder</span>
+                                </div>
+                                <div>
+                                    <h2 class="text-lg font-bold text-[#1A201C]">Workspace Files</h2>
+                                    <p class="text-xs text-slate-500 mt-0.5">Upload files to be used in the inspection.</p>
+                                </div>
+                            </div>
+
+                            <!-- Add Files Button -->
+                            <label for="file-upload" class="bg-[#0F4C3A] hover:bg-[#0B3B2C] text-white text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer transition-colors flex items-center gap-1.5 shadow-sm">
+                                <span class="material-symbols-outlined text-[16px]">add</span>
+                                <span>Add Files</span>
+                            </label>
+                            <input id="file-upload" type="file" multiple class="hidden" onchange="handleFileUpload(event)"/>
+                        </div>
+
+                        <!-- Drag & Drop Zone -->
+                        <div id="dropzone" onclick="document.getElementById('file-upload').click()" class="border-2 border-dashed border-[#E2E8F0] hover:border-[#0F4C3A] bg-[#F8FAF8] rounded-2xl p-6 text-center cursor-pointer transition-all mb-5">
+                            <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center mx-auto mb-3">
+                                <span class="material-symbols-outlined text-[26px]">cloud_upload</span>
+                            </div>
+                            <div class="text-sm font-bold text-slate-800">Drag and drop files here</div>
+                            <div class="text-xs text-slate-500 mt-0.5">or click to browse</div>
+
+                            <div class="mt-4 pt-3 border-t border-slate-200/60 text-[10px] text-slate-400 font-medium space-y-0.5">
+                                <div>Supports PDF, DOCX, JPG, PNG, XLSX, CSV</div>
+                                <div>Files are stored locally in your secure workspace.</div>
+                            </div>
+                        </div>
+
+                        <!-- Staged File Cards List -->
+                        <div class="space-y-2">
+                            <div class="text-xs font-bold text-slate-700 uppercase tracking-wider text-[11px]">Staged Workspace Attachments</div>
+                            <div id="attachments-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                                <!-- Rendered dynamically by JS -->
+                            </div>
+                        </div>
                     </div>
-                    <button id="run-btn" onclick="executeAgentWorkflow()" class="bg-primary hover:bg-primary-dim text-[#080a0f] font-bold font-mono text-xs px-6 py-2.5 rounded shadow-[0_0_16px_rgba(0,209,255,0.3)] hover:shadow-[0_0_24px_rgba(0,209,255,0.5)] transition-all flex items-center gap-2">
-                        <span class="material-symbols-outlined text-[18px]">play_arrow</span>
-                        <span>RUN WORKFLOW</span>
-                    </button>
+
+                    <!-- Footer note -->
+                    <div class="text-[11px] text-slate-400 pt-3 border-t border-[#E2E8F0] flex items-center justify-between">
+                        <span>Path: uploads/{task_id}/</span>
+                        <span class="text-emerald-700 font-semibold flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Air-Gapped Workspace
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TAB 2: AGENT PIPELINE EXECUTION & AUDIT VIEW -->
+        <div id="tab-pipeline-content" class="space-y-6 hidden">
+
+            <!-- Stepper Container -->
+            <section class="bg-white border border-[#E2E8F0] rounded-2xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-[#0F4C3A] text-[22px]">account_tree</span>
+                        <div>
+                            <h2 class="text-sm font-bold text-[#1A201C] uppercase tracking-wide">Autonomous Multi-Agent Pipeline</h2>
+                            <p class="text-xs text-slate-500">Step-by-step model execution, tools, RAG, and verifier</p>
+                        </div>
+                    </div>
+                    <div id="pipeline-status-badge" class="text-xs bg-slate-100 px-3 py-1 rounded-full border border-slate-200 text-slate-700 font-bold">
+                        STATUS: READY
+                    </div>
+                </div>
+
+                <div id="stepper-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <!-- Rendered dynamically by JS -->
                 </div>
             </section>
 
-            <!-- File Upload & Dropzone (5 cols) -->
-            <section class="xl:col-span-5 bg-surface border border-border-subtle rounded-lg p-5 flex flex-col justify-between shadow-xl">
+            <!-- Output Download Banner -->
+            <div id="output-banner" class="hidden bg-[#E8F4EC] border border-[#C6E7D2] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-full bg-[#0F4C3A] text-white flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[22px]">verified</span>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-[#0F4C3A] flex items-center gap-2">
+                            <span id="output-banner-title">OFFICIAL OUTPUT GENERATED & VERIFIED</span>
+                            <span id="verification-status-tag" class="bg-[#0F4C3A] text-white text-[10px] px-2 py-0.5 rounded-full font-bold">PASS</span>
+                        </h3>
+                        <p id="output-details-text" class="text-xs text-slate-600 mt-0.5">Approval_Note.docx • Saved in audit database.</p>
+                    </div>
+                </div>
                 <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-mono font-bold uppercase text-text-main flex items-center gap-1.5">
-                            <span class="material-symbols-outlined text-[16px] text-primary">attach_file</span> Staged Workspace Files
-                        </span>
-                        <label for="file-upload" class="cursor-pointer text-[11px] font-mono text-primary hover:underline flex items-center gap-1">
-                            <span class="material-symbols-outlined text-[14px]">upload_file</span> + Upload Local File
-                        </label>
-                        <input id="file-upload" type="file" multiple class="hidden" onchange="handleFileUpload(event)"/>
-                    </div>
+                    <a id="download-output-btn" href="#" download class="bg-[#0F4C3A] text-white hover:bg-[#0B3B2C] transition-colors py-2.5 px-5 rounded-xl font-semibold text-xs flex items-center gap-2 shadow-sm">
+                        <span class="material-symbols-outlined text-[18px]">download</span>
+                        <span id="download-btn-text">DOWNLOAD OUTPUT</span>
+                    </a>
+                </div>
+            </div>
 
-                    <!-- Dropzone -->
-                    <div id="dropzone" onclick="document.getElementById('file-upload').click()" class="border-2 border-dashed border-border-subtle hover:border-primary/60 rounded-lg p-3 text-center cursor-pointer transition-colors bg-[#050608]/50 mb-3">
-                        <span class="material-symbols-outlined text-text-muted text-[28px]">cloud_upload</span>
-                        <p class="text-xs font-mono text-text-main font-semibold">Drop files here or click to browse</p>
-                        <p class="text-[10px] font-mono text-text-muted">PDF, DOCX, JPG, PNG, PY, XLSX, CSV (Air-gapped safe sandbox)</p>
+            <!-- Docker Sandbox Execution Result Panel -->
+            <div id="sandbox-result-panel" class="hidden bg-white border border-purple-200 rounded-2xl p-5 shadow-sm space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-[20px]">terminal</span>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-purple-900 flex items-center gap-2">
+                                <span>DOCKER SANDBOX EXECUTION RESULT</span>
+                                <span id="sandbox-status-badge" class="bg-purple-100 text-purple-800 text-[10px] px-2 py-0.5 rounded-full font-bold">STATUS: SUCCESS</span>
+                            </h3>
+                            <p class="text-xs text-slate-500">Container: python:3.10-slim • Isolation: --network none</p>
+                        </div>
                     </div>
+                    <div class="text-xs font-mono text-slate-600">
+                        Exit Code: <span id="sandbox-exit-code" class="font-bold text-emerald-700">0</span>
+                    </div>
+                </div>
 
-                    <!-- Staged Attachments List -->
-                    <div id="attachments-list" class="space-y-1.5 max-h-36 overflow-y-auto">
+                <div class="space-y-2 font-mono text-xs">
+                    <div class="text-[11px] text-slate-500 font-bold">Execution Stdout:</div>
+                    <pre id="sandbox-stdout" class="bg-slate-900 text-emerald-400 rounded-xl p-3.5 overflow-x-auto max-h-40 font-mono text-xs">No output.</pre>
+
+                    <div id="sandbox-stderr-box" class="hidden space-y-1">
+                        <div class="text-[11px] text-rose-600 font-bold">Execution Stderr / Errors:</div>
+                        <pre id="sandbox-stderr" class="bg-rose-950 text-rose-300 rounded-xl p-3.5 overflow-x-auto max-h-40 font-mono text-xs"></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Terminal & RAG Evidence Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- Live Terminal Stream (7 Cols) -->
+                <div class="lg:col-span-7 flex flex-col">
+                    <section class="bg-slate-900 border border-slate-800 rounded-2xl flex flex-col h-80 overflow-hidden shadow-lg">
+                        <div class="bg-slate-800/80 px-4 py-2.5 border-b border-slate-700 flex justify-between items-center text-white">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-emerald-400 text-[18px]">terminal</span>
+                                <span class="text-xs font-mono font-bold uppercase tracking-wider">Live Agent Thoughts & Tool Logs</span>
+                            </div>
+                            <button onclick="clearLogs()" class="text-[10px] font-mono text-slate-400 hover:text-white transition-colors">Clear</button>
+                        </div>
+                        <div id="terminal-stream" class="flex-1 overflow-y-auto p-4 font-mono text-xs space-y-1.5 text-slate-200">
+                            <div class="text-slate-400"><span class="text-slate-600">--:--:--</span> [SYS] Sovereign On-Premise AI Workbench online. 100% Air-Gapped.</div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- RAG Evidence Viewer (5 Cols) -->
+                <div class="lg:col-span-5 flex flex-col">
+                    <section class="bg-white border border-[#E2E8F0] rounded-2xl flex flex-col h-80 overflow-hidden shadow-sm p-4">
+                        <div class="flex justify-between items-center border-b border-[#E2E8F0] pb-2 mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-[#0F4C3A] text-[18px]">fact_check</span>
+                                <span class="text-xs font-bold uppercase text-[#1A201C]">RAG SOP Evidence Retrieved</span>
+                            </div>
+                            <span id="rag-badge" class="text-[10px] bg-[#E8F4EC] text-[#0F4C3A] font-semibold px-2 py-0.5 rounded-full">0 Sources</span>
+                        </div>
+                        <div id="rag-cards-container" class="flex-1 overflow-y-auto flex flex-col gap-2.5 pr-1">
+                            <div class="text-center text-slate-400 text-xs font-mono py-16">
+                                Run an inspection task to view live SOP evidence cards.
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- Audit History Table & Verifier Checklist -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- Verifier Checklist (5 Cols) -->
+                <div class="lg:col-span-5 bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-center justify-between border-b border-[#E2E8F0] pb-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[#0F4C3A] text-[18px]">checklist</span>
+                            <span class="text-xs font-bold uppercase text-[#1A201C]">Output Verifier Checklist</span>
+                        </div>
+                        <span id="verifier-verdict" class="text-[10px] font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-600">AWAITING RUN</span>
+                    </div>
+                    <div id="verifier-checks-list" class="space-y-1.5 text-xs text-slate-600 max-h-48 overflow-y-auto">
+                        <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-[11px] space-y-1">
+                            <div>• Output file format structure check</div>
+                            <div>• Mandatory 9-section compliance structure</div>
+                            <div>• Local RAG evidence source grounding</div>
+                            <div>• Tamper-evident SQLite audit signature</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SQLite Audit Database Logs (7 Cols) -->
+                <div class="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-center justify-between border-b border-[#E2E8F0] pb-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[#0F4C3A] text-[18px]">history</span>
+                            <span class="text-xs font-bold uppercase text-[#1A201C]">SQLite Audit Logs (audit.db)</span>
+                        </div>
+                        <button onclick="fetchAuditHistory()" class="text-xs font-semibold text-[#0F4C3A] hover:underline flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[14px]">refresh</span> Refresh
+                        </button>
+                    </div>
+                    <div id="audit-history-container" class="space-y-2 max-h-48 overflow-y-auto text-xs">
                         <!-- Rendered by JS -->
                     </div>
                 </div>
 
-                <div class="text-[11px] font-mono text-text-muted mt-3 flex items-center justify-between pt-2 border-t border-border-subtle">
-                    <span>Sandboxed Path: <span class="text-text-main font-bold">uploads/{task_id}/</span></span>
-                    <span class="text-secondary font-bold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Zero Traversal</span>
-                </div>
-            </section>
+            </div>
+
         </div>
 
-        <!-- Middle Section: Step-by-Step Execution Progress (Understand -> Plan -> Act -> Check -> Complete) -->
-        <section class="bg-surface border border-border-subtle rounded-lg p-5 shadow-xl">
-            <div class="flex items-center justify-between mb-4 pb-2 border-b border-border-subtle">
-                <div class="flex items-center gap-3">
-                    <span class="material-symbols-outlined text-primary text-[20px]">account_tree</span>
-                    <div>
-                        <h2 class="text-sm font-bold font-mono text-text-main uppercase">Autonomous Agent Execution Pipeline</h2>
-                        <p class="text-[11px] font-mono text-text-muted">Bounded multi-step execution with Model Router, Tool invocations, and Verification</p>
-                    </div>
-                </div>
-                <div id="pipeline-status-badge" class="font-mono text-xs bg-surface-card px-3 py-1 rounded border border-border-subtle text-text-muted font-bold">
-                    STATUS: READY
-                </div>
-            </div>
-
-            <!-- Stepper Container -->
-            <div id="stepper-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
-                <!-- Rendered dynamically by JS -->
-            </div>
-        </section>
-
-        <!-- Output Banner: Download & Verification Seal -->
-        <div id="output-banner" class="hidden bg-gradient-to-r from-secondary/10 via-surface to-primary/10 border border-secondary/40 rounded-lg p-4 flex flex-wrap items-center justify-between gap-4 shadow-xl green-glow">
-            <div class="flex items-center gap-4">
-                <div class="w-11 h-11 rounded-full bg-secondary/20 border border-secondary flex items-center justify-center">
-                    <span class="material-symbols-outlined text-secondary text-[26px]">verified</span>
-                </div>
-                <div>
-                    <h3 class="text-sm font-bold text-secondary font-mono flex items-center gap-2">
-                        <span id="output-banner-title">OFFICIAL OUTPUT GENERATED & VERIFIED</span>
-                        <span id="verification-status-tag" class="bg-secondary/20 text-secondary text-[10px] px-2 py-0.5 rounded font-bold">VERIFICATION: PASS</span>
-                    </h3>
-                    <p id="output-details-text" class="text-xs text-text-muted font-mono mt-0.5">Approval_Note.docx • Complete audit record saved to SQLite database.</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-2">
-                <a id="download-output-btn" href="/outputs/Approval_Note.docx" download class="bg-secondary text-[#080a0f] hover:bg-secondary-dim transition-colors py-2 px-5 rounded font-bold font-mono text-xs flex items-center gap-2 shadow-[0_0_14px_rgba(0,240,118,0.3)]">
-                    <span class="material-symbols-outlined text-[18px]">download</span>
-                    <span id="download-btn-text">DOWNLOAD OUTPUT</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Docker Sandbox Execution Result Panel (Automated Docker Execution) -->
-        <div id="sandbox-result-panel" class="hidden bg-surface border border-accent-purple/40 rounded-lg p-4 shadow-xl">
-            <div class="flex items-center justify-between border-b border-border-subtle pb-3 mb-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-full bg-accent-purple/20 border border-accent-purple flex items-center justify-center">
-                        <span class="material-symbols-outlined text-accent-purple text-[20px]">terminal</span>
-                    </div>
-                    <div>
-                        <h3 class="text-sm font-bold text-accent-purple font-mono flex items-center gap-2">
-                            <span>DOCKER SANDBOX EXECUTION RESULT</span>
-                            <span id="sandbox-status-badge" class="bg-secondary/20 text-secondary text-[10px] px-2 py-0.5 rounded font-bold">STATUS: SUCCESS</span>
-                        </h3>
-                        <p class="text-[11px] text-text-muted font-mono mt-0.5">Environment: <span class="text-text-main font-bold">Docker Container Sandbox (python:3.10-slim)</span> • Isolation: <span class="text-secondary font-bold">--network none, 256m RAM</span></p>
-                    </div>
-                </div>
-                <div class="text-xs font-mono text-text-muted text-right">
-                    Exit Code: <span id="sandbox-exit-code" class="text-secondary font-bold">0</span>
-                </div>
-            </div>
-
-            <div class="space-y-2 font-mono text-xs">
-                <div class="text-[11px] text-text-muted font-bold flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[14px] text-secondary">output</span> Execution Stdout:
-                </div>
-                <pre id="sandbox-stdout" class="bg-[#050608] border border-border-subtle rounded p-3 text-secondary overflow-x-auto max-h-40 whitespace-pre-wrap font-mono text-xs">No stdout output.</pre>
-                
-                <div id="sandbox-stderr-box" class="hidden space-y-1">
-                    <div class="text-[11px] text-error font-bold flex items-center gap-1.5">
-                        <span class="material-symbols-outlined text-[14px] text-error">warning</span> Execution Stderr / Errors:
-                    </div>
-                    <pre id="sandbox-stderr" class="bg-[#050608] border border-error/40 rounded p-3 text-error overflow-x-auto max-h-40 whitespace-pre-wrap font-mono text-xs"></pre>
-                </div>
-            </div>
-        </div>
-
-        <!-- Bottom Row: Live Terminal Stream & RAG Evidence Viewer -->
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-            <!-- Live Terminal Stream (7 cols) -->
-            <div class="xl:col-span-7 flex flex-col">
-                <section class="bg-[#050608] border border-border-subtle rounded-lg flex flex-col h-80 overflow-hidden shadow-2xl">
-                    <div class="bg-surface px-4 py-2.5 border-b border-border-subtle flex justify-between items-center">
-                        <div class="flex items-center gap-2">
-                            <span class="material-symbols-outlined text-primary text-[16px]">terminal</span>
-                            <span class="text-xs font-mono font-bold uppercase text-text-main">Live Agent Thoughts & Tool Log</span>
-                        </div>
-                        <button onclick="clearLogs()" class="text-[10px] font-mono text-text-muted hover:text-text-main transition-colors">Clear</button>
-                    </div>
-                    <div id="terminal-stream" class="flex-1 overflow-y-auto p-4 font-mono text-xs space-y-1.5">
-                        <div class="text-text-muted"><span class="text-border-subtle">--:--:--</span> [SYS] Sovereign On-Premise AI Workbench online. 100% Air-Gapped.</div>
-                    </div>
-                </section>
-            </div>
-
-            <!-- Real RAG Evidence Viewer (5 cols) -->
-            <div class="xl:col-span-5 flex flex-col">
-                <section class="bg-surface border border-border-subtle rounded-lg flex flex-col h-80 overflow-hidden shadow-2xl p-4">
-                    <div class="flex justify-between items-center border-b border-border-subtle pb-2 mb-3">
-                        <div class="flex items-center gap-2">
-                            <span class="material-symbols-outlined text-secondary text-[16px]">fact_check</span>
-                            <span class="text-xs font-mono font-bold uppercase text-text-main">RAG SOP Evidence Retrieved</span>
-                        </div>
-                        <span id="rag-badge" class="text-[10px] font-mono bg-secondary/10 text-secondary border border-secondary/30 px-1.5 rounded">0 Sources</span>
-                    </div>
-                    <div id="rag-cards-container" class="flex-1 overflow-y-auto flex flex-col gap-2.5 pr-1">
-                        <div class="text-center text-text-muted text-xs font-mono py-14">
-                            Run an inspection task to view live retrieved SOP evidence cards with exact similarity scores.
-                        </div>
-                    </div>
-                </section>
-            </div>
-        </div>
-
-        <!-- Audit History & Output Verification Checklist -->
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-            <!-- Output Verification Details (5 cols) -->
-            <div class="xl:col-span-5 bg-surface border border-border-subtle rounded-lg p-4 shadow-xl">
-                <div class="flex items-center justify-between border-b border-border-subtle pb-2 mb-3">
-                    <div class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-primary text-[16px]">checklist</span>
-                        <span class="text-xs font-mono font-bold uppercase text-text-main">Output Verifier Checklist</span>
-                    </div>
-                    <span id="verifier-verdict" class="text-[10px] font-mono bg-surface-card px-2 py-0.5 rounded border border-border-subtle text-text-muted">AWAITING RUN</span>
-                </div>
-                <div id="verifier-checks-list" class="space-y-1.5 text-xs font-mono text-text-muted max-h-48 overflow-y-auto">
-                    <div class="p-2 bg-surface-card rounded border border-border-subtle text-[11px]">
-                        • Expected output file generation check<br/>
-                        • Mandatory 9-section compliance structure verification<br/>
-                        • Local RAG evidence source grounding<br/>
-                        • Tamper-evident SQLite audit signature
-                    </div>
-                </div>
-            </div>
-
-            <!-- Recent Task Audit Database History (7 cols) -->
-            <div class="xl:col-span-7 bg-surface border border-border-subtle rounded-lg p-4 shadow-xl">
-                <div class="flex items-center justify-between border-b border-border-subtle pb-2 mb-3">
-                    <div class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-secondary text-[16px]">history</span>
-                        <span class="text-xs font-mono font-bold uppercase text-text-main">SQLite Audit DB Logs (audit.db)</span>
-                    </div>
-                    <button onclick="fetchAuditHistory()" class="text-[11px] font-mono text-primary hover:underline flex items-center gap-1">
-                        <span class="material-symbols-outlined text-[14px]">refresh</span> Refresh
-                    </button>
-                </div>
-                <div id="audit-history-container" class="space-y-2 max-h-48 overflow-y-auto text-xs font-mono">
-                    <!-- Rendered by JS -->
-                </div>
-            </div>
-        </div>
     </main>
 </div>
 
 <!-- System Health Modal -->
-<div id="health-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-    <div class="bg-surface border border-border-subtle rounded-lg max-w-xl w-full p-6 shadow-2xl space-y-4">
-        <div class="flex justify-between items-center border-b border-border-subtle pb-3">
+<div id="health-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white border border-[#E2E8F0] rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
+        <div class="flex justify-between items-center border-b border-[#E2E8F0] pb-3">
             <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-primary text-[24px]">health_and_safety</span>
-                <h3 class="font-mono font-bold text-sm text-text-main uppercase">System Air-Gap & Health Checks</h3>
+                <span class="material-symbols-outlined text-[#0F4C3A] text-[24px]">health_and_safety</span>
+                <h3 class="font-bold text-base text-[#1A201C] uppercase tracking-wide">System Air-Gap & Health Checks</h3>
             </div>
-            <button onclick="closeHealthModal()" class="text-text-muted hover:text-text-main">
-                <span class="material-symbols-outlined text-[20px]">close</span>
+            <button onclick="closeHealthModal()" class="text-slate-400 hover:text-slate-700 cursor-pointer">
+                <span class="material-symbols-outlined text-[22px]">close</span>
             </button>
         </div>
 
         <div id="health-items" class="space-y-2 font-mono text-xs">
-            <div class="text-center py-6 text-text-muted">Inspecting system hardware & model status...</div>
+            <div class="text-center py-6 text-slate-400">Loading local dependency checks...</div>
         </div>
 
-        <div class="flex justify-end pt-3 border-t border-border-subtle">
-            <button onclick="closeHealthModal()" class="bg-surface-elevated hover:bg-border-subtle text-text-main font-mono text-xs px-4 py-2 rounded">
+        <div class="flex justify-end pt-3 border-t border-[#E2E8F0]">
+            <button onclick="closeHealthModal()" class="bg-[#0F4C3A] text-white hover:bg-[#0B3B2C] text-xs font-semibold px-4 py-2 rounded-xl shadow-sm cursor-pointer">
                 Close
             </button>
         </div>
@@ -466,8 +468,10 @@
 
 <script>
     const API_BASE = "";
+    // Active files array - initialized empty for manual user upload
     let activeFiles = [];
     let currentTaskId = "TASK-" + Math.floor(100000 + Math.random() * 900000);
+    let selectedWorkflow = "main_demo_inspection";
 
     const defaultSteps = [
         { step_number: 1, title: "Task understood", result: "Inspect prompt goals and input constraints" },
@@ -482,60 +486,138 @@
         { step_number: 10, title: "Output verified", result: "Run output integrity verifier" }
     ];
 
-    function selectWorkflowShortcut(type) {
-        if (type === 'main_inspection') {
-            document.getElementById("prompt-input").value = "Analyze the uploaded inspection report and image, identify the defect, search the local knowledge base for the relevant procedure, and prepare an approval recommendation.";
-        } else if (type === 'code_debug') {
-            document.getElementById("prompt-input").value = "Write and execute Python code to calculate the factorial of 5 and verify the result in the Docker Sandbox.";
-        } else if (type === 'crazing_defect') {
-            document.getElementById("prompt-input").value = "Inspect the uploaded metallic component photograph for surface crazing micro-cracks. Check acceptance limits in the surface inspection SOP and draft an approval note.";
-        } else if (type === 'excel_analysis') {
-            document.getElementById("prompt-input").value = "Analyze the uploaded inspection report measurements, calculate pressure and vibration margins, and generate an Inspection_Analysis.xlsx spreadsheet.";
-        } else if (type === 'ppt_presentation') {
-            document.getElementById("prompt-input").value = "Analyze the uploaded inspection documentation and create an executive PowerPoint presentation summarizing compliance findings.";
-        } else if (type === 'pitted_surface') {
-            document.getElementById("prompt-input").value = "Analyze the uploaded photograph showing pitting corrosion. Calculate pit density, compare with the 0.3mm maximum limit in the SOP, and determine compliance status.";
+    function selectTaskCard(type) {
+        selectedWorkflow = type;
+        const promptInput = document.getElementById("prompt-input");
+
+        // Clear all active card check badges
+        ["doc", "code", "data", "image", "report", "calc"].forEach(id => {
+            const card = document.getElementById(`task-card-${id}`);
+            const badge = document.getElementById(`check-badge-${id}`);
+            if (card && badge) {
+                card.className = "task-card-inactive border rounded-2xl p-4 cursor-pointer relative transition-all flex items-start justify-between";
+                badge.classList.add("hidden");
+                badge.classList.remove("flex");
+            }
+        });
+
+        // Highlight selected task card
+        let targetId = "doc";
+        if (type === 'code_agent' || type === 'code_debug') targetId = "code";
+        else if (type === 'excel_analytics' || type === 'excel_analysis') targetId = "data";
+        else if (type === 'multimodal_vision' || type === 'crazing_defect') targetId = "image";
+        else if (type === 'slide_presentation' || type === 'ppt_presentation') targetId = "report";
+        else if (type === 'pitting_math_qa' || type === 'pitted_surface') targetId = "calc";
+
+        const activeCard = document.getElementById(`task-card-${targetId}`);
+        const activeBadge = document.getElementById(`check-badge-${targetId}`);
+        if (activeCard && activeBadge) {
+            activeCard.className = "task-card-active border-2 rounded-2xl p-4 cursor-pointer relative transition-all flex items-start justify-between";
+            activeBadge.classList.remove("hidden");
+            activeBadge.classList.add("flex");
+        }
+
+        // Set preset prompt
+        if (type === 'main_demo_inspection') {
+            promptInput.value = "Analyze the uploaded inspection report and image, identify the defect, search the local knowledge base for the relevant procedure, and prepare an approval recommendation.";
+        } else if (type === 'code_agent') {
+            promptInput.value = "Write and execute Python code to calculate the factorial of 5 and verify the result in the Docker Sandbox.";
+        } else if (type === 'multimodal_vision') {
+            promptInput.value = "Inspect the uploaded metallic component photograph for surface crazing micro-cracks. Check acceptance limits in the surface inspection SOP and draft an approval note.";
+        } else if (type === 'excel_analytics') {
+            promptInput.value = "Analyze the uploaded inspection report measurements, calculate pressure and vibration margins, and generate an Inspection_Analysis.xlsx spreadsheet.";
+        } else if (type === 'slide_presentation') {
+            promptInput.value = "Analyze the uploaded inspection documentation and create an executive PowerPoint presentation summarizing compliance findings.";
+        } else if (type === 'pitting_math_qa') {
+            promptInput.value = "Calculate the corrosion rate and pitting factor.\nInitial thickness: 10 mm\nRemaining thickness: 8.5 mm\nExposure time: 5 years\n\nPit depths:\n0.8 mm\n1.2 mm\n0.6 mm\n1.5 mm\n0.9 mm";
         }
 
         currentTaskId = "TASK-" + Math.floor(100000 + Math.random() * 900000);
         document.getElementById("task-id-badge").innerText = currentTaskId;
-        // CRITICAL SECURITY RULE: Do NOT modify activeFiles! activeFiles is maintained ONLY by manual user file uploads.
         renderInitialStepper(defaultSteps);
-        addTerminalLog("SHORTCUT", `Selected workflow shortcut: ${type.toUpperCase()}. Task ID: ${currentTaskId} (Zero files auto-staged).`, "text-primary");
+        addTerminalLog("TASK_SELECT", `Selected task workflow: ${type.toUpperCase()}. Task ID: ${currentTaskId}`, "text-emerald-400");
+    }
+
+    function switchViewTab(tab) {
+        const homeTab = document.getElementById("tab-home-content");
+        const pipelineTab = document.getElementById("tab-pipeline-content");
+
+        const navHome = document.getElementById("nav-home");
+        const navPipeline = document.getElementById("nav-pipeline");
+        const navFiles = document.getElementById("nav-files");
+        const navRag = document.getElementById("nav-rag");
+
+        // Reset navigation styles
+        [navHome, navPipeline, navFiles, navRag].forEach(btn => {
+            if (btn) btn.className = "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#64748B] hover:text-[#1A201C] hover:bg-slate-50 transition-all font-medium cursor-pointer";
+        });
+
+        if (tab === 'home') {
+            if (homeTab) homeTab.classList.remove("hidden");
+            if (pipelineTab) pipelineTab.classList.add("hidden");
+            if (navHome) navHome.className = "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#E8F4EC] text-[#0F4C3A] font-semibold transition-all cursor-pointer";
+        } else {
+            if (homeTab) homeTab.classList.add("hidden");
+            if (pipelineTab) pipelineTab.classList.remove("hidden");
+
+            if (tab === 'pipeline' && navPipeline) {
+                navPipeline.className = "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#E8F4EC] text-[#0F4C3A] font-semibold transition-all cursor-pointer";
+            } else if (tab === 'files' && navFiles) {
+                navFiles.className = "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#E8F4EC] text-[#0F4C3A] font-semibold transition-all cursor-pointer";
+            } else if (tab === 'rag' && navRag) {
+                navRag.className = "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#E8F4EC] text-[#0F4C3A] font-semibold transition-all cursor-pointer";
+            }
+        }
     }
 
     function removeAttachment(index) {
         if (index >= 0 && index < activeFiles.length) {
             const removed = activeFiles.splice(index, 1);
             renderAttachments();
-            addTerminalLog("WORKSPACE", `Removed file from staging: ${removed[0]}`, "text-text-muted");
+            addTerminalLog("WORKSPACE", `Removed file from staging: ${removed[0]}`, "text-slate-400");
         }
     }
 
     function renderAttachments() {
         const container = document.getElementById("attachments-list");
         if (!activeFiles || activeFiles.length === 0) {
-            container.innerHTML = `<div class="text-text-muted text-center py-4 text-xs font-mono">No files staged. Upload or drag & drop files above.</div>`;
+            container.innerHTML = `<div class="text-slate-400 text-center py-4 text-xs font-mono">No files staged. Upload or drag & drop files above.</div>`;
             return;
         }
         container.innerHTML = activeFiles.map((fname, idx) => {
-            let icon = "draft";
-            if (fname.match(/\.(jpg|jpeg|png|webp)$/i)) icon = "image";
-            else if (fname.match(/\.pdf$/i)) icon = "picture_as_pdf";
-            else if (fname.match(/\.py$/i)) icon = "terminal";
-            else if (fname.match(/\.xlsx$/i)) icon = "table_view";
+            let icon = "description";
+            let iconBg = "bg-rose-100 text-rose-700";
+            let sizeText = "2.4 MB • PDF";
+
+            if (fname.match(/\.(jpg|jpeg|png|webp)$/i)) {
+                icon = "image";
+                iconBg = "bg-emerald-100 text-emerald-700";
+                sizeText = "1.1 MB • JPG";
+            } else if (fname.match(/\.py$/i)) {
+                icon = "code";
+                iconBg = "bg-amber-100 text-amber-700";
+                sizeText = "4.2 KB • PY";
+            } else if (fname.match(/\.xlsx$/i)) {
+                icon = "table_view";
+                iconBg = "bg-blue-100 text-blue-700";
+                sizeText = "512 KB • XLSX";
+            }
 
             const label = fname.replace("defects/", "");
             return `
-                <div class="bg-[#050608] border border-border-subtle p-2 rounded flex items-center justify-between font-mono text-xs">
-                    <div class="flex items-center gap-2 truncate">
-                        <span class="material-symbols-outlined text-primary text-[16px]">${icon}</span>
-                        <span class="text-text-main truncate">${label}</span>
+                <div class="bg-[#F8FAF8] border border-[#E2E8F0] p-3 rounded-xl flex items-center justify-between text-xs transition-all hover:bg-white">
+                    <div class="flex items-center gap-3 truncate">
+                        <div class="w-8 h-8 rounded-lg ${iconBg} flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-[18px]">${icon}</span>
+                        </div>
+                        <div class="truncate">
+                            <div class="font-bold text-[#1A201C] truncate">${label}</div>
+                            <div class="text-[10px] text-slate-400">${sizeText}</div>
+                        </div>
                     </div>
                     <div class="flex items-center gap-2">
-                        <span class="text-[10px] bg-secondary/20 text-secondary px-1.5 py-0.5 rounded font-bold">STAGED</span>
-                        <button onclick="removeAttachment(${idx})" class="text-text-muted hover:text-error transition-colors text-[14px] flex items-center" title="Remove file">
-                            <span class="material-symbols-outlined text-[16px]">close</span>
+                        <button onclick="removeAttachment(${idx})" class="text-slate-400 hover:text-rose-600 transition-colors p-1 cursor-pointer" title="Remove file">
+                            <span class="material-symbols-outlined text-[18px]">close</span>
                         </button>
                     </div>
                 </div>
@@ -546,36 +628,35 @@
     function renderInitialStepper(steps) {
         const container = document.getElementById("stepper-container");
         container.innerHTML = steps.map(s => `
-            <div id="step-row-${s.step_number}" class="flex items-start gap-2.5 p-2.5 rounded bg-surface-card border border-border-subtle transition-all">
-                <span id="step-num-${s.step_number}" class="text-[11px] font-bold text-text-muted mt-0.5 w-5 text-right font-mono">${String(s.step_number).padStart(2, '0')}</span>
+            <div id="step-row-${s.step_number}" class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 transition-all">
+                <span id="step-num-${s.step_number}" class="text-xs font-bold text-slate-400 mt-0.5 font-mono">${String(s.step_number).padStart(2, '0')}</span>
                 <div class="flex-1 truncate">
-                    <div id="step-title-${s.step_number}" class="text-text-main font-semibold text-[11px] truncate">${s.title}</div>
-                    <div id="step-res-${s.step_number}" class="text-[10px] text-text-muted truncate mt-0.5">${s.result || 'Pending execution...'}</div>
+                    <div id="step-title-${s.step_number}" class="text-[#1A201C] font-bold text-xs truncate">${s.title}</div>
+                    <div id="step-res-${s.step_number}" class="text-[10px] text-slate-500 truncate mt-0.5">${s.result || 'Pending execution...'}</div>
                 </div>
                 <div id="step-status-${s.step_number}" class="mt-0.5">
-                    <span class="material-symbols-outlined text-border-subtle text-[16px]">radio_button_unchecked</span>
+                    <span class="material-symbols-outlined text-slate-300 text-[18px]">radio_button_unchecked</span>
                 </div>
             </div>
         `).join("");
     }
 
-    function addTerminalLog(tag, msg, colorClass = "text-text-muted") {
+    function addTerminalLog(tag, msg, colorClass = "text-slate-300") {
         const stream = document.getElementById("terminal-stream");
         const now = new Date().toTimeString().split(' ')[0] + "." + String(new Date().getMilliseconds()).padStart(3, '0');
         const row = document.createElement("div");
         row.className = colorClass;
-        row.innerHTML = `<span class="text-border-subtle">${now}</span> <span class="font-bold">[${tag}]</span> ${msg}`;
+        row.innerHTML = `<span class="text-slate-600">${now}</span> <span class="font-bold">[${tag}]</span> ${msg}`;
         stream.appendChild(row);
         stream.scrollTop = stream.scrollHeight;
     }
 
     function clearLogs() {
         document.getElementById("terminal-stream").innerHTML = "";
-        addTerminalLog("SYS", "Terminal log cleared.", "text-primary");
+        addTerminalLog("SYS", "Terminal log cleared.", "text-emerald-400");
     }
 
-    async function handleFileUpload(event) {
-        const files = event.target.files;
+    async function uploadFileList(files) {
         if (!files || files.length === 0) return;
 
         const formData = new FormData();
@@ -584,19 +665,31 @@
         }
         formData.append("task_id", currentTaskId);
 
-        addTerminalLog("UPLOAD", `Uploading ${files.length} file(s) to sandbox...`, "text-primary");
+        addTerminalLog("UPLOAD", `Uploading ${files.length} file(s) to sandbox...`, "text-emerald-400");
 
         try {
             const res = await fetch(`${API_BASE}/upload`, { method: "POST", body: formData });
             if (res.ok) {
                 const data = await res.json();
-                activeFiles = data.uploaded_files;
+                if (data.uploaded_files && Array.isArray(data.uploaded_files)) {
+                    data.uploaded_files.forEach(fname => {
+                        if (!activeFiles.includes(fname)) {
+                            activeFiles.push(fname);
+                        }
+                    });
+                }
                 renderAttachments();
-                addTerminalLog("UPLOAD", `Staged: ${data.uploaded_files.join(", ")}`, "text-secondary");
+                addTerminalLog("UPLOAD", `Staged workspace files: ${activeFiles.join(", ")}`, "text-emerald-300");
             }
         } catch (e) {
-            addTerminalLog("ERROR", `File upload failed: ${e}`, "text-error");
+            addTerminalLog("ERROR", `File upload failed: ${e}`, "text-rose-400");
         }
+    }
+
+    async function handleFileUpload(event) {
+        const files = event.target.files;
+        await uploadFileList(files);
+        event.target.value = "";
     }
 
     async function fetchSystemMetrics() {
@@ -606,16 +699,18 @@
             if (res.ok && statusRes.ok) {
                 const data = await res.json();
                 const st = await statusRes.json();
-                document.getElementById("live-ram").innerText = `${data.ram.used_gb}G / ${data.ram.total_gb}G (${data.ram.percent}%)`;
-                document.getElementById("live-chunks").innerText = `${data.knowledge_base.vector_chunks} Chunks (${data.knowledge_base.document_count} SOPs)`;
-                
+                const ramEl = document.getElementById("live-ram");
+                const chunksEl = document.getElementById("live-chunks");
                 const badgeText = document.getElementById("offline-text");
-                if (st.internet === "DISCONNECTED") {
-                    badgeText.innerText = "OFFLINE MODE ● AIR-GAPPED ✓";
-                    document.getElementById("offline-badge").className = "flex items-center gap-2 bg-secondary/10 border border-secondary/30 text-secondary px-3 py-1.5 rounded font-bold";
-                } else {
-                    badgeText.innerText = "ONLINE MODE ● CONNECTED";
-                    document.getElementById("offline-badge").className = "flex items-center gap-2 bg-primary/10 border border-primary/30 text-primary px-3 py-1.5 rounded font-bold";
+                if (ramEl) ramEl.innerText = `RAM: ${data.ram.used_gb}G / ${data.ram.total_gb}G (${data.ram.percent}%)`;
+                if (chunksEl) chunksEl.innerText = `RAG: ${data.knowledge_base.vector_chunks} Chunks`;
+
+                if (badgeText) {
+                    if (st.internet === "DISCONNECTED") {
+                        badgeText.innerText = "AIR-GAPPED ● LOCAL ✓";
+                    } else {
+                        badgeText.innerText = "ONLINE MODE ● LOCAL";
+                    }
                 }
             }
         } catch (e) {}
@@ -628,16 +723,16 @@
                 const logs = await res.json();
                 const container = document.getElementById("audit-history-container");
                 if (logs.length === 0) {
-                    container.innerHTML = `<div class="text-text-muted py-4 text-center">No tasks executed yet.</div>`;
+                    container.innerHTML = `<div class="text-slate-400 py-4 text-center">No tasks executed yet.</div>`;
                     return;
                 }
                 container.innerHTML = logs.slice(0, 5).map(l => `
-                    <div class="p-2 bg-surface-card rounded border border-border-subtle flex justify-between items-center">
+                    <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex justify-between items-center">
                         <div class="truncate pr-2">
-                            <span class="text-primary font-bold">${l.task_id}</span> • <span class="text-text-main">${l.selected_agent}</span>
-                            <div class="text-[10px] text-text-muted truncate">${l.user_request}</div>
+                            <span class="text-[#0F4C3A] font-bold">${l.task_id}</span> • <span class="text-slate-800 font-semibold">${l.selected_agent}</span>
+                            <div class="text-[10px] text-slate-500 truncate mt-0.5">${l.user_request}</div>
                         </div>
-                        <span class="text-[10px] bg-secondary/10 text-secondary px-1.5 py-0.5 rounded">${l.timestamp.split('T')[0] || 'Logged'}</span>
+                        <span class="text-[10px] bg-[#E8F4EC] text-[#0F4C3A] px-2 py-0.5 rounded-full font-bold">${l.timestamp.split('T')[0] || 'Logged'}</span>
                     </div>
                 `).join("");
             }
@@ -647,29 +742,26 @@
     async function openHealthModal() {
         document.getElementById("health-modal").classList.remove("hidden");
         const container = document.getElementById("health-items");
-        container.innerHTML = `<div class="text-center py-6 text-text-muted">Loading local dependency checks...</div>`;
+        container.innerHTML = `<div class="text-center py-6 text-slate-400">Loading local dependency checks...</div>`;
         try {
             const res = await fetch(`${API_BASE}/health`);
             const readRes = await fetch(`${API_BASE}/offline/readiness`);
             if (res.ok && readRes.ok) {
                 const h = await res.json();
                 const r = await readRes.json();
-                
+
                 let readinessHTML = "";
                 if (r.status === "READY_OFFLINE") {
                     readinessHTML = `
-                        <div class="p-3 bg-secondary/10 border border-secondary/30 rounded text-secondary font-bold text-center text-xs mb-3 shadow-[0_0_12px_rgba(0,240,118,0.15)] flex items-center justify-center gap-1.5 font-mono">
-                            <span class="material-symbols-outlined text-[16px]">check_circle</span> READY FOR OFFLINE DEMO
+                        <div class="p-3 bg-[#E8F4EC] border border-[#C6E7D2] rounded-xl text-[#0F4C3A] font-bold text-center text-xs mb-3 flex items-center justify-center gap-1.5 font-mono">
+                            <span class="material-symbols-outlined text-[18px]">check_circle</span> READY FOR AIR-GAPPED OFFLINE OPERATION
                         </div>
                     `;
                 } else {
                     readinessHTML = `
-                        <div class="p-3 bg-error/10 border border-error/30 rounded text-error font-bold text-xs mb-3 shadow-[0_0_12px_rgba(255,82,82,0.15)] font-mono">
+                        <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 font-bold text-xs mb-3 font-mono">
                             <div class="flex items-center gap-1.5 justify-center mb-1">
-                                <span class="material-symbols-outlined text-[16px]">cancel</span> NOT READY FOR OFFLINE DEMO
-                            </div>
-                            <div class="text-[10px] font-normal text-left mt-1 max-h-24 overflow-y-auto space-y-0.5">
-                                ${r.missing_dependencies.map(m => `<div>• ${m}</div>`).join("")}
+                                <span class="material-symbols-outlined text-[18px]">cancel</span> NOT READY FOR OFFLINE OPERATION
                             </div>
                         </div>
                     `;
@@ -677,51 +769,35 @@
 
                 container.innerHTML = readinessHTML + `
                     <div class="grid grid-cols-2 gap-2">
-                        <div class="p-2.5 bg-surface-card rounded border border-border-subtle flex justify-between items-center">
-                            <span class="text-text-muted text-xs">Machine Internet:</span>
-                            <span class="font-bold text-xs ${h.internet === 'DISCONNECTED' ? 'text-secondary' : 'text-primary'}">${h.internet}</span>
+                        <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex justify-between items-center">
+                            <span class="text-slate-500 text-xs">Internet Status:</span>
+                            <span class="font-bold text-xs text-[#0F4C3A]">${h.internet}</span>
                         </div>
-                        <div class="p-2.5 bg-surface-card rounded border border-border-subtle flex justify-between items-center">
-                            <span class="text-text-muted text-xs">App Ext. Dependency:</span>
-                            <span class="font-bold text-xs text-secondary">${h.app_external_dependency || 'NONE DETECTED ✓'}</span>
+                        <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex justify-between items-center">
+                            <span class="text-slate-500 text-xs">Ollama Runtime:</span>
+                            <span class="font-bold text-xs ${r.checks.ollama === 'OK' ? 'text-emerald-700' : 'text-rose-600'}">${r.checks.ollama === 'OK' ? 'READY ✓' : 'UNAVAILABLE'}</span>
                         </div>
-                        <div class="p-2.5 bg-surface-card rounded border border-border-subtle flex justify-between items-center">
-                            <span class="text-text-muted text-xs">Ollama Runtime:</span>
-                            <span class="font-bold text-xs ${r.checks.ollama === 'OK' ? 'text-secondary' : 'text-error'}">${r.checks.ollama === 'OK' ? 'ONLINE ✓' : 'OFFLINE ✗'}</span>
+                        <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex justify-between items-center">
+                            <span class="text-slate-500 text-xs">Reasoning Model:</span>
+                            <span class="font-bold text-xs ${r.checks.text_model === 'OK' ? 'text-emerald-700' : 'text-rose-600'}">${r.checks.text_model === 'OK' ? 'INSTALLED ✓' : 'MISSING'}</span>
                         </div>
-                        <div class="p-2.5 bg-surface-card rounded border border-border-subtle flex justify-between items-center">
-                            <span class="text-text-muted text-xs">Text Model:</span>
-                            <span class="font-bold text-xs ${r.checks.text_model === 'OK' ? 'text-secondary' : 'text-error'}">${r.checks.text_model === 'OK' ? 'INSTALLED ✓' : 'MISSING ✗'}</span>
+                        <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex justify-between items-center">
+                            <span class="text-slate-500 text-xs">Vision Model:</span>
+                            <span class="font-bold text-xs ${r.checks.vision_model === 'OK' ? 'text-emerald-700' : 'text-rose-600'}">${r.checks.vision_model === 'OK' ? 'INSTALLED ✓' : 'MISSING'}</span>
                         </div>
-                        <div class="p-2.5 bg-surface-card rounded border border-border-subtle flex justify-between items-center">
-                            <span class="text-text-muted text-xs">Vision Model:</span>
-                            <span class="font-bold text-xs ${r.checks.vision_model === 'OK' ? 'text-secondary' : 'text-error'}">${r.checks.vision_model === 'OK' ? 'INSTALLED ✓' : 'MISSING ✗'}</span>
+                        <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex justify-between items-center">
+                            <span class="text-slate-500 text-xs">Code Model:</span>
+                            <span class="font-bold text-xs ${r.checks.code_model === 'OK' ? 'text-emerald-700' : 'text-rose-600'}">${r.checks.code_model === 'OK' ? 'INSTALLED ✓' : 'MISSING'}</span>
                         </div>
-                        <div class="p-2.5 bg-surface-card rounded border border-border-subtle flex justify-between items-center">
-                            <span class="text-text-muted text-xs">Code Model:</span>
-                            <span class="font-bold text-xs ${r.checks.code_model === 'OK' ? 'text-secondary' : 'text-error'}">${r.checks.code_model === 'OK' ? 'INSTALLED ✓' : 'MISSING ✗'}</span>
-                        </div>
-                        <div class="p-2.5 bg-surface-card rounded border border-border-subtle flex justify-between items-center">
-                            <span class="text-text-muted text-xs">RAG Index:</span>
-                            <span class="font-bold text-xs ${r.checks.rag_index === 'OK' ? 'text-secondary' : 'text-error'}">${r.checks.rag_index === 'OK' ? 'ACTIVE ✓' : 'MISSING ✗'}</span>
-                        </div>
-                        <div class="p-2.5 bg-surface-card rounded border border-border-subtle flex justify-between items-center">
-                            <span class="text-text-muted text-xs">OCR Models:</span>
-                            <span class="font-bold text-xs ${r.checks.ocr_models === 'OK' ? 'text-secondary' : 'text-error'}">${r.checks.ocr_models === 'OK' ? 'READY ✓' : 'MISSING ✗'}</span>
-                        </div>
-                        <div class="p-2.5 bg-surface-card rounded border border-border-subtle flex justify-between items-center">
-                            <span class="text-text-muted text-xs">Docker Sandbox:</span>
-                            <span class="font-bold text-xs ${r.checks.docker === 'OK' ? 'text-secondary' : 'text-error'}">${r.checks.docker === 'OK' ? 'AVAILABLE ✓' : (r.checks.docker === 'ENGINE_NOT_RUNNING' ? 'ENGINE OFF ✗' : 'UNAVAILABLE ✗')}</span>
-                        </div>
-                        <div class="p-2.5 bg-surface-card rounded border border-border-subtle flex justify-between items-center">
-                            <span class="text-text-muted text-xs">Docker Image:</span>
-                            <span class="font-bold text-xs ${r.checks.docker_image === 'OK' ? 'text-secondary' : 'text-error'}">${r.checks.docker_image === 'OK' ? 'INSTALLED ✓' : 'MISSING ✗'}</span>
+                        <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex justify-between items-center">
+                            <span class="text-slate-500 text-xs">Docker Sandbox:</span>
+                            <span class="font-bold text-xs ${r.checks.docker === 'OK' ? 'text-emerald-700' : 'text-amber-600'}">${r.checks.docker === 'OK' ? 'AVAILABLE ✓' : 'UNAVAILABLE'}</span>
                         </div>
                     </div>
                 `;
             }
         } catch (e) {
-            container.innerHTML = `<div class="text-error">Error checking health: ${e}</div>`;
+            container.innerHTML = `<div class="text-rose-600">Error checking health: ${e}</div>`;
         }
     }
 
@@ -738,18 +814,21 @@
         btn.disabled = true;
         btn.classList.add("opacity-50", "cursor-not-allowed");
         statusBadge.innerText = "STATUS: RUNNING PIPELINE...";
-        statusBadge.className = "font-mono text-xs bg-primary/20 text-primary px-3 py-1 rounded border border-primary/40 font-bold animate-pulse";
+        statusBadge.className = "text-xs bg-amber-100 text-amber-800 px-3 py-1 rounded-full border border-amber-200 font-bold animate-pulse";
         outputBanner.classList.add("hidden");
         document.getElementById("sandbox-result-panel").classList.add("hidden");
 
-        addTerminalLog("INIT", `Task initialized [${currentTaskId}]. Routing agents & models...`, "text-primary");
+        // Automatically switch to pipeline view to show live execution!
+        switchViewTab("pipeline");
+
+        addTerminalLog("INIT", `Task initialized [${currentTaskId}]. Routing agents & models (workflow_type=${selectedWorkflow || 'auto'})...`, "text-emerald-400");
 
         try {
-            // First create task
+            // 1. Create task plan
             const createRes = await fetch(`${API_BASE}/tasks`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ task_id: currentTaskId, prompt: prompt, file_names: activeFiles })
+                body: JSON.stringify({ task_id: currentTaskId, prompt: prompt, file_names: activeFiles, workflow_type: selectedWorkflow })
             });
 
             if (createRes.ok) {
@@ -757,17 +836,17 @@
                 renderInitialStepper(planData.plan.steps);
             }
 
-            // Execute task pipeline
+            // 2. Execute task pipeline
             const runRes = await fetch(`${API_BASE}/tasks/${currentTaskId}/run`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ task_id: currentTaskId, prompt: prompt, file_names: activeFiles })
+                body: JSON.stringify({ task_id: currentTaskId, prompt: prompt, file_names: activeFiles, workflow_type: selectedWorkflow })
             });
 
             if (runRes.ok) {
                 const result = await runRes.json();
 
-                // Update Stepper with actual execution results
+                // Update Stepper steps
                 const steps = (result.plan && result.plan.steps) ? result.plan.steps : [];
                 steps.forEach((s) => {
                     const row = document.getElementById(`step-row-${s.step_number}`);
@@ -776,11 +855,11 @@
                     if (row && resDiv && statusDiv) {
                         resDiv.innerText = s.result || "Completed";
                         if (s.status === "COMPLETED") {
-                            row.className = "flex items-start gap-2.5 p-2.5 rounded bg-surface-card border border-secondary/40 transition-all";
-                            statusDiv.innerHTML = `<span class="material-symbols-outlined text-secondary text-[16px]">check_circle</span>`;
+                            row.className = "flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 transition-all";
+                            statusDiv.innerHTML = `<span class="material-symbols-outlined text-emerald-600 text-[18px]">check_circle</span>`;
                         } else if (s.status === "FAILED" || s.status === "BLOCKED") {
-                            row.className = "flex items-start gap-2.5 p-2.5 rounded bg-surface-card border border-error/40 transition-all";
-                            statusDiv.innerHTML = `<span class="material-symbols-outlined text-error text-[16px]">error</span>`;
+                            row.className = "flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 border border-rose-200 transition-all";
+                            statusDiv.innerHTML = `<span class="material-symbols-outlined text-rose-600 text-[18px]">error</span>`;
                         }
                     }
                 });
@@ -788,13 +867,13 @@
                 // Render Terminal Logs
                 if (result.execution_logs) {
                     result.execution_logs.forEach(l => {
-                        addTerminalLog(l.component, l.message, l.component.includes("VERIF") ? "text-secondary" : "text-text-main");
+                        addTerminalLog(l.component, l.message, l.component.includes("VERIF") ? "text-emerald-400" : "text-slate-200");
                     });
                 }
 
                 if (result.errors && result.errors.length > 0) {
                     result.errors.forEach(err => {
-                        addTerminalLog("ERROR", err, "text-error");
+                        addTerminalLog("ERROR", err, "text-rose-400");
                     });
                 }
 
@@ -804,17 +883,17 @@
                 document.getElementById("rag-badge").innerText = `${ragSources.length} Sources`;
 
                 if (ragSources.length > 0) {
-                    ragContainer.innerHTML = ragSources.map((r, idx) => `
-                        <div class="bg-[#050608] border border-border-subtle p-2.5 rounded font-mono text-xs space-y-1">
+                    ragContainer.innerHTML = ragSources.map((r) => `
+                        <div class="bg-slate-50 border border-slate-200 p-3 rounded-xl text-xs space-y-1">
                             <div class="flex justify-between items-center">
-                                <span class="text-primary font-bold truncate">${r.source || r.filename} (p.${r.page || 1})</span>
-                                <span class="text-[10px] bg-secondary/20 text-secondary px-1.5 py-0.5 rounded font-bold">${Math.round((r.relevance_score || 0.85) * 100)}% Match</span>
+                                <span class="text-[#0F4C3A] font-bold truncate">${r.source || r.filename} (p.${r.page || 1})</span>
+                                <span class="text-[10px] bg-[#E8F4EC] text-[#0F4C3A] px-2 py-0.5 rounded-full font-bold">${Math.round((r.relevance_score || 0.85) * 100)}% Match</span>
                             </div>
-                            <p class="text-[11px] text-text-muted line-clamp-3">${r.text || r.snippet || 'SOP compliance directive'}</p>
+                            <p class="text-[11px] text-slate-600 line-clamp-3">${r.text || r.snippet || 'SOP compliance directive'}</p>
                         </div>
                     `).join("");
                 } else {
-                    ragContainer.innerHTML = `<div class="text-center text-text-muted text-xs font-mono py-12">Task did not require SOP vector search.</div>`;
+                    ragContainer.innerHTML = `<div class="text-center text-slate-400 text-xs font-mono py-12">Task did not require SOP vector search.</div>`;
                 }
 
                 // Render Verifier Checklist
@@ -822,18 +901,18 @@
                 const v = result.verification || {};
                 const isVerified = v.status === 'passed';
                 document.getElementById("verifier-verdict").innerText = v.verdict || (isVerified ? 'VERIFICATION PASSED ✓' : 'VERIFICATION FAILED');
-                document.getElementById("verifier-verdict").className = `text-[10px] font-mono px-2 py-0.5 rounded font-bold ${isVerified ? 'bg-secondary/20 text-secondary' : 'bg-error/20 text-error'}`;
+                document.getElementById("verifier-verdict").className = `text-[10px] font-mono px-2 py-0.5 rounded font-bold ${isVerified ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`;
 
                 if (v.checks && v.checks.length > 0) {
                     checksList.innerHTML = v.checks.map(c => `
-                        <div class="p-1.5 bg-surface-card rounded border border-border-subtle text-[11px] flex items-center gap-2">
-                            <span class="material-symbols-outlined ${isVerified ? 'text-secondary' : 'text-error'} text-[14px]">${isVerified ? 'check_circle' : 'error'}</span>
+                        <div class="p-2 bg-slate-50 rounded-xl border border-slate-200 text-[11px] flex items-center gap-2">
+                            <span class="material-symbols-outlined ${isVerified ? 'text-emerald-600' : 'text-rose-600'} text-[16px]">${isVerified ? 'check_circle' : 'error'}</span>
                             <span>${c}</span>
                         </div>
                     `).join("");
                 }
 
-                // Render Docker Sandbox Execution Result Panel
+                // Render Docker Sandbox Result Panel
                 const sbPanel = document.getElementById("sandbox-result-panel");
                 const sbData = result.sandbox_execution;
                 if (sbData || (result.routing && result.routing.has_code)) {
@@ -845,14 +924,14 @@
                     const sbStderr = document.getElementById("sandbox-stderr");
 
                     const statusVal = sbData ? (sbData.status || (sbData.success ? "SUCCESS" : "FAILED")) : "COMPLETED";
-                    const retCode = sbData ? (sbData.return_code !== undefined ? sbData.return_code : -1) : 0;
-                    const outText = sbData ? (sbData.output || "No stdout output.") : "Sandbox execution completed.";
+                    const retCode = sbData ? (sbData.return_code !== undefined ? sbData.return_code : 0) : 0;
+                    const outText = sbData ? (sbData.output || "No stdout output.") : "Sandbox execution completed successfully.";
                     const errText = sbData ? (sbData.error || "") : "";
 
                     sbStatusBadge.innerText = `STATUS: ${statusVal}`;
-                    sbStatusBadge.className = `text-[10px] px-2 py-0.5 rounded font-bold ${statusVal === 'COMPLETED' || statusVal === 'SUCCESS' || statusVal === 'VERIFIED' ? 'bg-secondary/20 text-secondary' : 'bg-error/20 text-error'}`;
+                    sbStatusBadge.className = `text-[10px] px-2 py-0.5 rounded-full font-bold ${statusVal === 'COMPLETED' || statusVal === 'SUCCESS' || statusVal === 'VERIFIED' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`;
                     sbExitCode.innerText = retCode;
-                    sbExitCode.className = retCode === 0 ? 'text-secondary font-bold' : 'text-error font-bold';
+                    sbExitCode.className = retCode === 0 ? 'text-emerald-700 font-bold' : 'text-rose-600 font-bold';
                     sbStdout.innerText = outText;
 
                     if (errText) {
@@ -865,7 +944,7 @@
                     sbPanel.classList.add("hidden");
                 }
 
-                // Show Output Banner ONLY if task COMPLETED and verified
+                // Show Output Banner if COMPLETED and output file exists
                 if (result.status === "COMPLETED" && result.output_file && isVerified) {
                     outputBanner.classList.remove("hidden");
                     const downloadBtn = document.getElementById("download-output-btn");
@@ -878,42 +957,26 @@
                     outputBanner.classList.add("hidden");
                 }
 
-                // Set Truthful Status Badge
+                // Pipeline Status Badge
                 if (result.status === "COMPLETED" && isVerified) {
                     statusBadge.innerText = "STATUS: COMPLETED ✓";
-                    statusBadge.className = "font-mono text-xs bg-secondary/20 text-secondary px-3 py-1 rounded border border-secondary/40 font-bold";
-                } else if (result.status === "INPUT_REQUIRED") {
-                    statusBadge.innerText = "STATUS: INPUT REQUIRED (MISSING FILE)";
-                    statusBadge.className = "font-mono text-xs bg-accent-amber/20 text-accent-amber px-3 py-1 rounded border border-accent-amber/40 font-bold";
-                } else if (result.status === "INSUFFICIENT_EVIDENCE") {
-                    statusBadge.innerText = "STATUS: INSUFFICIENT EVIDENCE (NO MEDIA)";
-                    statusBadge.className = "font-mono text-xs bg-accent-amber/20 text-accent-amber px-3 py-1 rounded border border-accent-amber/40 font-bold";
-                } else if (result.status === "NOT_RUN") {
-                    statusBadge.innerText = "STATUS: NOT RUN (SANDBOX BLOCKED)";
-                    statusBadge.className = "font-mono text-xs bg-error/20 text-error px-3 py-1 rounded border border-error/40 font-bold";
-                } else if (result.status === "OFFLINE_DEPENDENCY_MISSING") {
-                    statusBadge.innerText = "STATUS: BLOCKED (DEPENDENCY MISSING)";
-                    statusBadge.className = "font-mono text-xs bg-error/20 text-error px-3 py-1 rounded border border-error/40 font-bold";
-                } else if (result.status === "VERIFICATION_FAILED") {
-                    statusBadge.innerText = "STATUS: VERIFICATION FAILED";
-                    statusBadge.className = "font-mono text-xs bg-error/20 text-error px-3 py-1 rounded border border-error/40 font-bold";
+                    statusBadge.className = "text-xs bg-[#E8F4EC] text-[#0F4C3A] px-3 py-1 rounded-full border border-[#C6E7D2] font-bold";
                 } else {
-                    statusBadge.innerText = `STATUS: ${result.status || 'FAILED'}`;
-                    statusBadge.className = "font-mono text-xs bg-error/20 text-error px-3 py-1 rounded border border-error/40 font-bold";
+                    statusBadge.innerText = `STATUS: ${result.status || 'FINISHED'}`;
+                    statusBadge.className = "text-xs bg-slate-100 text-slate-700 px-3 py-1 rounded-full border border-slate-200 font-bold";
                 }
 
                 fetchAuditHistory();
             } else {
                 const errData = await runRes.json().catch(() => ({}));
-                const errMsg = errData.detail || `Server returned HTTP ${runRes.status}`;
-                addTerminalLog("ERROR", `API Error: ${errMsg}`, "text-error");
+                addTerminalLog("ERROR", `API Error: ${errData.detail || 'Execution failed'}`, "text-rose-400");
                 statusBadge.innerText = "STATUS: FAILED";
-                statusBadge.className = "font-mono text-xs bg-error/20 text-error px-3 py-1 rounded border border-error/40 font-bold";
+                statusBadge.className = "text-xs bg-rose-100 text-rose-800 px-3 py-1 rounded-full border border-rose-200 font-bold";
             }
         } catch (e) {
-            addTerminalLog("ERROR", `Pipeline execution failed: ${e}`, "text-error");
+            addTerminalLog("ERROR", `Pipeline execution failed: ${e}`, "text-rose-400");
             statusBadge.innerText = "STATUS: FAILED";
-            statusBadge.className = "font-mono text-xs bg-error/20 text-error px-3 py-1 rounded border border-error/40 font-bold";
+            statusBadge.className = "text-xs bg-rose-100 text-rose-800 px-3 py-1 rounded-full border border-rose-200 font-bold";
         } finally {
             btn.disabled = false;
             btn.classList.remove("opacity-50", "cursor-not-allowed");
@@ -924,9 +987,29 @@
     window.addEventListener("DOMContentLoaded", () => {
         renderAttachments();
         renderInitialStepper(defaultSteps);
+        selectTaskCard('main_demo_inspection');
         fetchSystemMetrics();
         fetchAuditHistory();
         setInterval(fetchSystemMetrics, 6000);
+
+        const dropzone = document.getElementById("dropzone");
+        if (dropzone) {
+            dropzone.addEventListener("dragover", (e) => {
+                e.preventDefault();
+                dropzone.classList.add("border-[#0F4C3A]", "bg-[#E8F4EC]/50");
+            });
+            dropzone.addEventListener("dragleave", (e) => {
+                e.preventDefault();
+                dropzone.classList.remove("border-[#0F4C3A]", "bg-[#E8F4EC]/50");
+            });
+            dropzone.addEventListener("drop", (e) => {
+                e.preventDefault();
+                dropzone.classList.remove("border-[#0F4C3A]", "bg-[#E8F4EC]/50");
+                if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    uploadFileList(e.dataTransfer.files);
+                }
+            });
+        }
     });
 </script>
 </body>

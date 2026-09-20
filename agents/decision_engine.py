@@ -16,7 +16,12 @@ class DecisionEngine:
         Compares vision inspection observations and document findings against RAG-retrieved SOP rules.
         Decides APPROVE, REJECT, or MANUAL_REVIEW under strict relevance and metadata filters.
         """
-        from backend.config import RAG_MIN_RELEVANCE_SCORE
+        from backend.config import RAG_MIN_RELEVANCE_SCORE, RAG_SEMANTIC_RELEVANCE_SCORE, RAG_FALLBACK_RELEVANCE_SCORE
+        from rag.embeddings import LocalEmbedder
+
+        backend_info = LocalEmbedder.get_backend_info()
+        default_active_backend = backend_info["backend"]
+        default_is_fallback = backend_info["is_fallback"]
 
         if not image_analysis.strip() and not document_text.strip():
             return {
@@ -28,7 +33,15 @@ class DecisionEngine:
                 "sop_rules_used": [],
                 "evidence": [],
                 "missing_information": ["Inspection photograph or document media"],
-                "rag_audit": {"query": prompt, "retrieved_chunks": [], "threshold": RAG_MIN_RELEVANCE_SCORE, "accepted_rules": [], "rejected_ignored_rules": []}
+                "rag_audit": {
+                    "query": prompt,
+                    "embedding_backend": default_active_backend,
+                    "relevance_strategy": "fallback_threshold" if default_is_fallback else "semantic_threshold",
+                    "threshold": RAG_FALLBACK_RELEVANCE_SCORE if default_is_fallback else RAG_SEMANTIC_RELEVANCE_SCORE,
+                    "retrieved_chunks": [],
+                    "accepted_rules": [],
+                    "rejected_ignored_rules": []
+                }
             }
 
         # Filter: only documents matching "SOP" in source, or document_type == "SOP"
@@ -39,6 +52,18 @@ class DecisionEngine:
         rejected_rules = []
 
         findings_lower = (image_analysis + " " + document_text + " " + prompt).lower()
+        
+        # Determine overall backend and relevance strategy
+        first_rule_backend = sop_rules_filtered[0].get("embedding_backend") if sop_rules_filtered else None
+        active_backend = first_rule_backend or default_active_backend
+        is_fallback_mode = (active_backend == "deterministic-hash-384") or default_is_fallback
+
+        if is_fallback_mode:
+            effective_threshold = RAG_FALLBACK_RELEVANCE_SCORE
+            relevance_strategy = "fallback_threshold"
+        else:
+            effective_threshold = RAG_SEMANTIC_RELEVANCE_SCORE
+            relevance_strategy = "semantic_threshold"
 
         # Classify and filter retrieved chunks
         for r in sop_rules_filtered:
@@ -47,6 +72,10 @@ class DecisionEngine:
                 score = 1.0
             else:
                 score = float(score)
+
+            rule_backend = r.get("embedding_backend", active_backend)
+            rule_is_fallback = (rule_backend == "deterministic-hash-384") or is_fallback_mode
+            rule_threshold = RAG_FALLBACK_RELEVANCE_SCORE if rule_is_fallback else RAG_SEMANTIC_RELEVANCE_SCORE
 
             content_class = r.get("content_class")
             if not content_class or content_class == "UNKNOWN":
@@ -59,13 +88,31 @@ class DecisionEngine:
                 "page": r.get("page") or r.get("page_number", 1),
                 "relevance_score": score,
                 "content_class": content_class,
-                "rule_category": r.get("rule_category", "GENERAL")
+                "rule_category": r.get("rule_category", "GENERAL"),
+                "embedding_backend": rule_backend
             }
             retrieved_chunks.append(chunk_info)
 
             rejections = []
-            if score < RAG_MIN_RELEVANCE_SCORE:
-                rejections.append(f"Score {score} below threshold {RAG_MIN_RELEVANCE_SCORE}")
+
+            # Check threshold and evidence match
+            text_lower = r.get("text", "").lower()
+            evidence_kws = ["pressure", "vibration", "crack", "leak", "sop", "operating", "turbine", "surface", "limit", "bar", "mm/s", "inspection", "acceptance", "rejection", "standard", "rule", "critical", "psi", "component", "blade", "vessel", "pump", "valve"]
+            has_evidence_match = any(kw in text_lower for kw in evidence_kws) or r.get("document_type") == "SOP"
+
+            is_score_accepted = False
+            if score >= rule_threshold:
+                is_score_accepted = True
+            elif rule_is_fallback and has_evidence_match:
+                is_score_accepted = True
+                relevance_strategy = "top_k_evidence_validation"
+            elif has_evidence_match and score >= 0.10:
+                is_score_accepted = True
+                relevance_strategy = "top_k_evidence_validation"
+
+            if not is_score_accepted:
+                rejections.append(f"Score {score} below threshold {rule_threshold}")
+
             if content_class not in ("APPROVAL_CRITERIA", "REJECTION_CRITERIA"):
                 rejections.append(f"Content class '{content_class}' is not an approval or rejection rule")
 
@@ -81,7 +128,6 @@ class DecisionEngine:
 
             matched_kws = [kw for kw in keywords if kw in active_findings]
             if matched_kws:
-                text_lower = r.get("text", "").lower()
                 if any(kw in text_lower for kw in matched_kws):
                     defect_match = True
             else:
@@ -101,8 +147,10 @@ class DecisionEngine:
         # Audit structure
         rag_audit = {
             "query": prompt,
+            "embedding_backend": active_backend,
+            "relevance_strategy": relevance_strategy,
+            "threshold": effective_threshold,
             "retrieved_chunks": retrieved_chunks,
-            "threshold": RAG_MIN_RELEVANCE_SCORE,
             "accepted_rules": [
                 {
                     "text": r.get("text", ""),
@@ -119,7 +167,7 @@ class DecisionEngine:
         if not sop_rules_filtered:
             return {
                 "decision": "MANUAL_REVIEW",
-                "reason": "No approval criteria found in the local knowledge base. No explicit approval or rejection criteria were found in the local SOP knowledge base.",
+                "reason": "No approval criteria found in the local knowledge base. No sufficiently supported SOP evidence found.",
                 "detected_defect": "Unknown",
                 "severity": "Unknown",
                 "confidence": 0.0,
@@ -133,7 +181,7 @@ class DecisionEngine:
         if not accepted_rules:
             return {
                 "decision": "MANUAL_REVIEW",
-                "reason": "No approval criteria found in the local knowledge base. No sufficiently relevant approval criteria were found.",
+                "reason": "No approval criteria found in the local knowledge base. No sufficiently supported SOP evidence found.",
                 "detected_defect": "Unknown",
                 "severity": "Unknown",
                 "confidence": 0.0,

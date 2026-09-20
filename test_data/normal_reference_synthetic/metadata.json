@@ -1,0 +1,10 @@
+[
+  {
+    "image_id": "normal_surface_reference_01",
+    "filename": "normal_surface_reference_01.png",
+    "relative_path": "normal_surface_reference_01.png",
+    "source": "synthetic_ai_generated",
+    "expected_result": "NO_OBVIOUS_DEFECT",
+    "purpose": "normal workflow testing only"
+  }
+]

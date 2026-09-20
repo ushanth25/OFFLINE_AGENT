@@ -2,7 +2,7 @@ import os
 import sys
 from pathlib import Path
 
-# Add project root to sys.path
+os.environ["TESTING"] = "1"
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from agents.task_router import TaskRouter
@@ -70,12 +70,13 @@ def run_all_verification_tests():
     task_id_xls = "TASK-VERIF-XLSX-1"
     task_dir_2 = Path(f"uploads/{task_id_xls}")
     task_dir_2.mkdir(parents=True, exist_ok=True)
-    (task_dir_2 / "doc2.txt").write_text("Pump Pressure 4.8 Bar. Vibration RMS 1.8 mm/s.")
+    (task_dir_2 / "doc2.csv").write_text("Component,Pressure_Bar,Vibration_RMS\nPump,4.8,1.8\n")
 
     res_xls = AgentExecutorEngine.run_task_pipeline(
         task_id=task_id_xls,
         prompt="Analyze inspection measurements and generate Excel spreadsheet.",
-        file_names=["doc2.txt"]
+        file_names=["doc2.csv"],
+        workflow_type="excel_analytics"
     )
     print(f"  Execution Status: {res_xls['status']}")
     print(f"  Generated File: {res_xls['output_file']}")

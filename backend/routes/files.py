@@ -3,6 +3,7 @@ from fastapi.responses import FileResponse
 from typing import List, Optional
 from pathlib import Path
 from backend.services.storage_service import StorageService
+from backend.config import UPLOADS_DIR
 from backend.models import UploadResponse
 
 router = APIRouter()
@@ -18,9 +19,15 @@ def upload_files(
 
     saved_filenames = StorageService.save_uploaded_files(task_id, files)
 
+    task_upload_dir = UPLOADS_DIR / task_id
+    if task_upload_dir.exists():
+        all_staged = sorted([p.name for p in task_upload_dir.iterdir() if p.is_file() and not p.name.startswith(".")])
+    else:
+        all_staged = saved_filenames
+
     return UploadResponse(
         task_id=task_id,
-        uploaded_files=saved_filenames,
+        uploaded_files=all_staged,
         message=f"Uploaded {len(saved_filenames)} file(s) successfully for task {task_id}"
     )
 

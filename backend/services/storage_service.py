@@ -74,24 +74,14 @@ class StorageService:
 
     @classmethod
     def get_task_file_path(cls, task_id: str, filename: str) -> Path:
+        """
+        Returns the resolved, safe path for a file belonging strictly to task_id.
+        Rejects cross-task file access and path traversal attempts.
+        """
         task_upload_dir = UPLOADS_DIR / task_id
         target = cls.validate_safe_path(filename, task_upload_dir)
-        if target.exists():
-            return target
-
-        # Transfer uploaded file from any existing task upload directory if a new task ID was created
-        clean_name = Path(filename).name
-        if UPLOADS_DIR.exists():
-            for other_dir in sorted(UPLOADS_DIR.glob("TASK-*"), key=lambda p: p.stat().st_mtime if p.exists() else 0, reverse=True):
-                if other_dir != task_upload_dir:
-                    candidate = other_dir / clean_name
-                    if candidate.exists() and candidate.is_file():
-                        task_upload_dir.mkdir(parents=True, exist_ok=True)
-                        import shutil
-                        shutil.copy2(candidate, target)
-                        return target
-
         return target
+
 
     @classmethod
     def get_output_file_path(cls, filename: str, task_id: str = None) -> Path:

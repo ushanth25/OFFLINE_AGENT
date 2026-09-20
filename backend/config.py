@@ -59,6 +59,8 @@ ALLOWED_EXTENSIONS = {".pdf", ".txt", ".docx", ".jpg", ".jpeg", ".png", ".bmp", 
 # RAG & Embedding Parameters
 EMBEDDING_MODEL_NAME = "nomic-embed-text"
 RAG_TOP_K = 5
+RAG_SEMANTIC_RELEVANCE_SCORE = 0.35
+RAG_FALLBACK_RELEVANCE_SCORE = 0.05
 RAG_MIN_RELEVANCE_SCORE = 0.35
 RAG_SIMILARITY_THRESHOLD = 0.35  # Keep for backward compatibility
 

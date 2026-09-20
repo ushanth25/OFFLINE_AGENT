@@ -15,7 +15,14 @@ class CodeTools:
         """
         Runs Python code through the isolated Docker container sandbox.
         """
-        return DockerSandboxRunner.run_python_code(code, timeout_seconds=timeout_seconds)
+        return DockerSandboxRunner.run_code(code, language="python", timeout_seconds=timeout_seconds)
+
+    @staticmethod
+    def run_code_sandboxed(code: str, language: str = "python", filename: Optional[str] = None, timeout_seconds: int = 10) -> Dict[str, Any]:
+        """
+        Runs code in Python, Java, C, C++, or JavaScript through the isolated Docker container sandbox.
+        """
+        return DockerSandboxRunner.run_code(code, language=language, filename=filename, timeout_seconds=timeout_seconds)
 
     @staticmethod
     def calculate(expression: str) -> Dict[str, Any]:

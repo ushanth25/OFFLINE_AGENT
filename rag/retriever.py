@@ -22,6 +22,7 @@ class KnowledgeRetriever:
         query_vec = LocalEmbedder.embed_query(query)
         raw_results = self.vector_store.search(query_vec, top_k=top_k)
 
+        backend_info = LocalEmbedder.get_backend_info()
         formatted_results = []
         for r in raw_results:
             score = r.get("relevance_score", 0.0)
@@ -36,7 +37,9 @@ class KnowledgeRetriever:
                 "page_number": r.get("page_number") or r.get("page", 1),
                 "section": r.get("section", "GENERAL"),
                 "rule_category": r.get("rule_category", "GENERAL"),
-                "content_class": r.get("content_class", "UNKNOWN")
+                "content_class": r.get("content_class", "UNKNOWN"),
+                "embedding_backend": backend_info["backend"],
+                "is_fallback": backend_info["is_fallback"]
             })
 
         # Prioritize SOP chunks first: Sort by document_type == 'SOP' first, then by score descending

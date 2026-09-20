@@ -30,6 +30,25 @@ class LocalEmbedder:
         }
 
     @classmethod
+    def get_backend_info(cls) -> dict:
+        is_model_up = OllamaClient.is_healthy() and OllamaClient.is_model_available(OLLAMA_EMBED_MODEL)
+        if is_model_up:
+            return {
+                "backend": "nomic-embed-text",
+                "is_fallback": False,
+                "display_name": "nomic-embed-text (Ollama)"
+            }
+        return {
+            "backend": "deterministic-hash-384",
+            "is_fallback": True,
+            "display_name": "deterministic-hash-384 (Offline Fallback)"
+        }
+
+    @classmethod
+    def get_active_backend(cls) -> str:
+        return cls.get_backend_info()["backend"]
+
+    @classmethod
     def embed_texts(cls, texts: List[str]) -> np.ndarray:
         # 1. Try Ollama nomic-embed-text if healthy
         if OllamaClient.is_healthy() and OllamaClient.is_model_available(OLLAMA_EMBED_MODEL):

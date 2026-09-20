@@ -1,4 +1,6 @@
 @echo off
+chcp 65001 >nul
+set PYTHONIOENCODING=utf-8
 title Sovereign AI Workbench - SIH26117 Offline Air-Gapped Multi-Agent System
 color 0B
 cls

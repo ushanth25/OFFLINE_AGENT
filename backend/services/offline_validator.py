@@ -50,11 +50,23 @@ class OfflineDependencyValidator:
     def check_network_status(cls) -> Dict[str, Any]:
         """
         Genuinely measures Internet connectivity and active external TCP connections.
-        Zero public Internet probes (8.8.8.8, 1.1.1.1, 9.9.9.9 are NOT called).
-        Uses local OS-level existing connection inspection.
+        Uses local OS socket route table check to detect active outbound connectivity without sending network packets.
         """
         external_conn_count = cls.get_external_tcp_connections()
-        internet_connected = (external_conn_count > 0)
+
+        internet_connected = False
+        import socket
+        try:
+            # UDP socket connect queries kernel routing table for default route (zero packets sent)
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            s.settimeout(0.5)
+            s.connect(("8.8.8.8", 53))
+            local_ip = s.getsockname()[0]
+            s.close()
+            if local_ip and not local_ip.startswith("127."):
+                internet_connected = True
+        except Exception:
+            internet_connected = (external_conn_count > 0)
 
         from backend.services.network_tracker import NetworkRequestTracker
         tracked_calls = NetworkRequestTracker.get_external_calls_count()
@@ -76,7 +88,7 @@ class OfflineDependencyValidator:
         net_status = cls.check_network_status()
         checks["internet_connection"] = net_status["internet"]
         checks["external_tcp_connections"] = net_status["external_tcp_connections"]
-        checks["app_external_dependency"] = "NONE DETECTED ✓" if net_status["measured_external_api_calls"] == 0 else f"{net_status['measured_external_api_calls']} calls detected"
+        checks["app_external_dependency"] = "NONE DETECTED [OK]" if net_status["measured_external_api_calls"] == 0 else f"{net_status['measured_external_api_calls']} calls detected"
 
         # 1. Local LLM runtime available
         ollama_running = OllamaClient.is_healthy()

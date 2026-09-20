@@ -36,6 +36,7 @@ class ToolRegistry:
             
             # Code & Sandbox
             "run_python_sandboxed": CodeTools.run_python_sandboxed,
+            "run_code_sandboxed": CodeTools.run_code_sandboxed,
             
             # Verifier
             "verify_document": KnowledgeTools.verify_document,

@@ -10,6 +10,9 @@ from agents.planner import AgentPlanner
 from agents.document_agent import DocumentAgent
 from agents.vision_agent import VisionAgent
 from agents.coding_agent import CodingAgent
+from agents.excel_analytics_agent import ExcelAnalyticsAgent
+from agents.presentation_agent import PresentationAgent
+from agents.math_engineering_agent import MathEngineeringAgent
 from agents.verifier import OutputVerifier
 from llm.local_llm import LocalLLM
 from mcp.client import MCPClient
@@ -126,7 +129,7 @@ class AgentExecutorEngine:
         return metrics
 
     @classmethod
-    def run_task_pipeline(cls, task_id: str, prompt: str, file_names: List[str]) -> Dict[str, Any]:
+    def run_task_pipeline(cls, task_id: str, prompt: str, file_names: List[str], workflow_type: Optional[str] = None) -> Dict[str, Any]:
         """
         Executes bounded, multi-agent workflow with full MCP tool layer orchestration,
         Model Routing, RAG retrieval, output generation, verification, and tamper-evident audit logging.
@@ -149,7 +152,7 @@ class AgentExecutorEngine:
         # 0. Check offline dependencies first
         # 1. Route Task & Determine Models
         route_start = time.time()
-        routing = TaskRouter.route_task(prompt, file_names)
+        routing = TaskRouter.route_task(prompt, file_names, workflow_type=workflow_type)
         route_duration = int((time.time() - route_start) * 1000)
         log_event("ROUTER", f"Task routed to {routing['selected_agent']}. Assigned models: {routing['selected_model']}", {"duration_ms": route_duration})
 
@@ -216,6 +219,7 @@ class AgentExecutorEngine:
         tools_called = []
         errors = []
         output_file_name = None
+        sandbox_execution_data = None
         verification_result = {"status": "failed", "checks": []}
         step_cursor = 0
 
@@ -233,22 +237,100 @@ class AgentExecutorEngine:
             steps[step_cursor]["result"] = f"Activated {routing['selected_agent']} ({routing['selected_model']})"
             step_cursor += 1
 
-        # Step 3: Workspace Files Staged
-        loaded_info = []
-        for fname in file_names:
-            try:
-                fp = StorageService.get_task_file_path(task_id, fname)
-                size_kb = round(fp.stat().st_size / 1024, 1) if fp.exists() else 0
-                loaded_info.append(f"{fname} ({size_kb} KB)")
-            except Exception:
-                loaded_info.append(fname)
+        # Step 3: Workspace Files Staged (for non-coding tasks)
+        if not routing.get("has_code", False):
+            loaded_info = []
+            for fname in file_names:
+                try:
+                    fp = StorageService.get_task_file_path(task_id, fname)
+                    size_kb = round(fp.stat().st_size / 1024, 1) if fp.exists() else 0
+                    loaded_info.append(f"{fname} ({size_kb} KB)")
+                except Exception:
+                    loaded_info.append(fname)
 
-        if step_cursor < len(steps):
-            steps[step_cursor]["status"] = "COMPLETED"
-            steps[step_cursor]["timestamp"] = datetime.now().strftime("%H:%M:%S")
-            steps[step_cursor]["result"] = f"Staged files: {', '.join(loaded_info) if loaded_info else 'Prompt input only'}"
-            log_event("WORKSPACE", f"Staged input files in task sandbox: {', '.join(loaded_info)}")
-            step_cursor += 1
+            if step_cursor < len(steps):
+                steps[step_cursor]["status"] = "COMPLETED"
+                steps[step_cursor]["timestamp"] = datetime.now().strftime("%H:%M:%S")
+                steps[step_cursor]["result"] = f"Staged files: {', '.join(loaded_info) if loaded_info else 'Prompt input only'}"
+                log_event("WORKSPACE", f"Staged input files in task sandbox: {', '.join(loaded_info)}")
+                step_cursor += 1
+
+        # Early Input Validation Checks
+        if routing.get("invalid_input"):
+            for s in steps[step_cursor:]:
+                s["status"] = "FAILED"
+                s["result"] = f"Invalid Input: {routing.get('invalid_reason')}"
+            err_msg = routing.get("invalid_reason", "Invalid input file for selected workflow.")
+            log_event("ROUTER", f"Halted workflow: {err_msg}")
+            audit_entry = {
+                "task_id": task_id,
+                "timestamp": datetime.now().isoformat(),
+                "user_request": prompt,
+                "uploaded_files": file_names,
+                "selected_agent": routing["selected_agent"],
+                "selected_model": routing["selected_model"],
+                "routing_reason": err_msg,
+                "execution_steps": steps,
+                "rag_sources": [],
+                "tools_called": [],
+                "generated_files": [],
+                "verification_result": {"status": "failed", "verdict": "INVALID INPUT ✗", "checks": [], "error": err_msg},
+                "errors": [err_msg]
+            }
+            AuditService.init_db()
+            AuditService.save_task_log(audit_entry)
+            return {
+                "task_id": task_id,
+                "status": "INVALID_INPUT",
+                "prompt": prompt,
+                "uploaded_files": file_names,
+                "routing": routing,
+                "plan": {"goal": prompt, "steps": steps},
+                "rag_sources": [],
+                "output_file": None,
+                "verification": {"status": "failed", "verdict": "INVALID INPUT ✗", "checks": [], "error": err_msg},
+                "execution_logs": execution_logs,
+                "total_duration_ms": int((time.time() - pipeline_start_time) * 1000),
+                "errors": [err_msg]
+            }
+
+        if routing.get("input_required"):
+            for s in steps[step_cursor:]:
+                s["status"] = "BLOCKED"
+                s["result"] = f"Halted: {routing.get('required_reason')}"
+            req_msg = routing.get("required_reason", "Required input file missing for selected workflow.")
+            log_event("ROUTER", f"Halted workflow: {req_msg}")
+            audit_entry = {
+                "task_id": task_id,
+                "timestamp": datetime.now().isoformat(),
+                "user_request": prompt,
+                "uploaded_files": file_names,
+                "selected_agent": routing["selected_agent"],
+                "selected_model": routing["selected_model"],
+                "routing_reason": req_msg,
+                "execution_steps": steps,
+                "rag_sources": [],
+                "tools_called": [],
+                "generated_files": [],
+                "verification_result": {"status": "failed", "verdict": "INPUT REQUIRED ✗", "checks": [], "error": req_msg},
+                "errors": [req_msg]
+            }
+            AuditService.init_db()
+            AuditService.save_task_log(audit_entry)
+            return {
+                "task_id": task_id,
+                "status": "INPUT_REQUIRED",
+                "prompt": prompt,
+                "uploaded_files": file_names,
+                "routing": routing,
+                "plan": {"goal": prompt, "steps": steps},
+                "rag_sources": [],
+                "output_file": None,
+                "verification": {"status": "failed", "verdict": "INPUT REQUIRED ✗", "checks": [], "error": req_msg},
+                "execution_logs": execution_logs,
+                "total_duration_ms": int((time.time() - pipeline_start_time) * 1000),
+                "errors": [req_msg]
+            }
 
         # Check Vision Task Image Requirement
         image_exts = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tiff"}
@@ -262,7 +344,7 @@ class AgentExecutorEngine:
                 except Exception:
                     pass
 
-        if (routing.get("task_type") == "vision_analysis" or routing.get("selected_agent") == "Vision Agent") and not actual_image_files:
+        if (routing.get("task_type") in ["multimodal_vision", "vision_analysis"] or routing.get("selected_agent") == "Vision Agent") and not actual_image_files:
             for s in steps[step_cursor:]:
                 s["status"] = "BLOCKED"
                 s["result"] = "Halted: Input image file required"
@@ -282,13 +364,225 @@ class AgentExecutorEngine:
                 "errors": ["Multi-modal vision analysis requires an uploaded image file (.jpg, .png, .webp). Please upload an image file before running the vision workflow."]
             }
 
-        # BRANCH 1: Coding Task Execution
-        sandbox_execution_data = None
-        if routing.get("has_code", False):
+        # BRANCH 1: Excel Analytics Agent
+        if routing.get("selected_agent") == "Excel / Data Analytics Agent" or routing.get("task_type") in ["excel_analytics", "spreadsheet_task"]:
+            excel_agent = ExcelAnalyticsAgent()
+            excel_res = excel_agent.execute(task_id, prompt, file_names)
+
+            if excel_res.get("status") in ["INVALID_INPUT", "INPUT_REQUIRED"]:
+                for s in steps[step_cursor:]:
+                    s["status"] = "FAILED" if excel_res.get("status") == "INVALID_INPUT" else "BLOCKED"
+                    s["result"] = excel_res.get("explanation")
+                return {
+                    "task_id": task_id,
+                    "status": excel_res.get("status"),
+                    "prompt": prompt,
+                    "uploaded_files": file_names,
+                    "routing": routing,
+                    "plan": plan,
+                    "rag_sources": [],
+                    "output_file": None,
+                    "verification": excel_res.get("verification", {"status": "failed", "verdict": f"{excel_res.get('status')} ✗"}),
+                    "execution_logs": execution_logs,
+                    "total_duration_ms": int((time.time() - pipeline_start_time) * 1000),
+                    "errors": [excel_res.get("explanation")]
+                }
+
+            output_file_name = f"{task_id}/{excel_res.get('output_file')}" if excel_res.get("output_file") else None
+
+            if step_cursor < len(steps):
+                steps[step_cursor]["status"] = "COMPLETED"
+                steps[step_cursor]["timestamp"] = datetime.now().strftime("%H:%M:%S")
+                steps[step_cursor]["result"] = f"Parsed dataset '{excel_res.get('source_file')}' ({excel_res.get('row_count')} rows, {len(excel_res.get('columns_detected', []))} columns)"
+                step_cursor += 1
+
+            if step_cursor < len(steps):
+                steps[step_cursor]["status"] = "COMPLETED"
+                steps[step_cursor]["timestamp"] = datetime.now().strftime("%H:%M:%S")
+                steps[step_cursor]["result"] = f"Generated statistical analytics & comparison charts"
+                step_cursor += 1
+
+            if step_cursor < len(steps):
+                steps[step_cursor]["status"] = "COMPLETED"
+                steps[step_cursor]["timestamp"] = datetime.now().strftime("%H:%M:%S")
+                steps[step_cursor]["result"] = f"Created workbook {excel_res.get('output_file')}"
+                step_cursor += 1
+
+            if step_cursor < len(steps):
+                verify_res = OutputVerifier.verify(output_file_name, task_type="spreadsheet_task")
+                verification_result = verify_res
+                if verify_res["status"] == "passed":
+                    steps[step_cursor]["status"] = "COMPLETED"
+                else:
+                    steps[step_cursor]["status"] = "FAILED"
+                    errors.append(f"Spreadsheet verification failed: {verify_res.get('error')}")
+                steps[step_cursor]["timestamp"] = datetime.now().strftime("%H:%M:%S")
+                steps[step_cursor]["result"] = f"{verify_res.get('verdict', 'VERIFIED')} ({len(verify_res.get('checks', []))} checks)"
+                tools_called.append("create_xlsx")
+                tools_called.append("verify_output")
+                step_cursor += 1
+
+        # BRANCH 2: Presentation Agent
+        elif routing.get("selected_agent") == "Presentation Agent" or routing.get("task_type") in ["slide_presentation", "presentation_task"]:
+            ppt_agent = PresentationAgent()
+            ppt_res = ppt_agent.execute(task_id, prompt, file_names)
+
+            if ppt_res.get("status") in ["INPUT_REQUIRED", "FAILED"]:
+                for s in steps[step_cursor:]:
+                    s["status"] = "FAILED" if ppt_res.get("status") == "FAILED" else "BLOCKED"
+                    s["result"] = ppt_res.get("explanation")
+                err_msg = ppt_res.get("explanation", "Presentation generation failed.")
+                audit_entry = {
+                    "task_id": task_id,
+                    "timestamp": datetime.now().isoformat(),
+                    "user_request": prompt,
+                    "uploaded_files": file_names,
+                    "selected_agent": routing["selected_agent"],
+                    "selected_model": routing["selected_model"],
+                    "routing_reason": err_msg,
+                    "execution_steps": steps,
+                    "rag_sources": [],
+                    "tools_called": [],
+                    "generated_files": [],
+                    "verification_result": {"status": "failed", "verdict": f"{ppt_res.get('status')} ✗", "checks": [], "error": err_msg},
+                    "errors": [err_msg]
+                }
+                AuditService.init_db()
+                AuditService.save_task_log(audit_entry)
+                return {
+                    "task_id": task_id,
+                    "status": ppt_res.get("status"),
+                    "prompt": prompt,
+                    "uploaded_files": file_names,
+                    "routing": routing,
+                    "plan": {"goal": prompt, "steps": steps},
+                    "rag_sources": [],
+                    "output_file": None,
+                    "verification": {"status": "failed", "verdict": f"{ppt_res.get('status')} ✗", "error": err_msg},
+                    "execution_logs": execution_logs,
+                    "total_duration_ms": int((time.time() - pipeline_start_time) * 1000),
+                    "errors": [err_msg]
+                }
+
+            output_file_name = f"{task_id}/{ppt_res.get('output_file')}" if ppt_res.get("output_file") else None
+
+            if step_cursor < len(steps):
+                steps[step_cursor]["status"] = "COMPLETED"
+                steps[step_cursor]["timestamp"] = datetime.now().strftime("%H:%M:%S")
+                steps[step_cursor]["result"] = f"Extracted source content from {ppt_res.get('source_file') or 'prompt directives'}"
+                step_cursor += 1
+
+            if step_cursor < len(steps):
+                steps[step_cursor]["status"] = "COMPLETED"
+                steps[step_cursor]["timestamp"] = datetime.now().strftime("%H:%M:%S")
+                steps[step_cursor]["result"] = f"Synthesized presentation structure ({ppt_res.get('slides_count', 3)} slides)"
+                step_cursor += 1
+
+            if step_cursor < len(steps):
+                steps[step_cursor]["status"] = "COMPLETED"
+                steps[step_cursor]["timestamp"] = datetime.now().strftime("%H:%M:%S")
+                steps[step_cursor]["result"] = f"Generated PowerPoint slide deck: {ppt_res.get('output_file')}"
+                step_cursor += 1
+
+            if step_cursor < len(steps):
+                verify_res = OutputVerifier.verify(output_file_name, task_type="presentation_task")
+                verification_result = verify_res
+                if verify_res["status"] == "passed":
+                    steps[step_cursor]["status"] = "COMPLETED"
+                else:
+                    steps[step_cursor]["status"] = "FAILED"
+                    errors.append(f"Presentation verification failed: {verify_res.get('error')}")
+                steps[step_cursor]["timestamp"] = datetime.now().strftime("%H:%M:%S")
+                steps[step_cursor]["result"] = f"{verify_res.get('verdict', 'VERIFIED')} ({len(verify_res.get('checks', []))} checks)"
+                tools_called.append("create_pptx")
+                tools_called.append("verify_output")
+                step_cursor += 1
+
+        # BRANCH 3: Math / Engineering QA Agent
+        elif routing.get("selected_agent") == "Math / Engineering QA Agent" or routing.get("task_type") in ["pitting_math_qa", "math_engineering"]:
+            math_agent = MathEngineeringAgent()
+            math_res = math_agent.execute(task_id, prompt, file_names)
+
+            if math_res.get("status") in ["INPUT_REQUIRED", "MANUAL_REVIEW", "FAILED"]:
+                for s in steps[step_cursor:]:
+                    s["status"] = "FAILED" if math_res.get("status") == "FAILED" else "BLOCKED"
+                    s["result"] = math_res.get("explanation")
+                err_msg = math_res.get("explanation", "Math calculation failed.")
+                audit_entry = {
+                    "task_id": task_id,
+                    "timestamp": datetime.now().isoformat(),
+                    "user_request": prompt,
+                    "uploaded_files": file_names,
+                    "selected_agent": routing["selected_agent"],
+                    "selected_model": routing["selected_model"],
+                    "routing_reason": err_msg,
+                    "execution_steps": steps,
+                    "rag_sources": [],
+                    "tools_called": [],
+                    "generated_files": [],
+                    "verification_result": {"status": "failed", "verdict": f"{math_res.get('status')} ✗", "checks": [], "error": err_msg},
+                    "errors": [err_msg]
+                }
+                AuditService.init_db()
+                AuditService.save_task_log(audit_entry)
+                return {
+                    "task_id": task_id,
+                    "status": math_res.get("status"),
+                    "prompt": prompt,
+                    "uploaded_files": file_names,
+                    "routing": routing,
+                    "plan": {"goal": prompt, "steps": steps},
+                    "rag_sources": [],
+                    "output_file": None,
+                    "verification": {"status": "failed", "verdict": f"{math_res.get('status')} ✗", "error": err_msg},
+                    "execution_logs": execution_logs,
+                    "total_duration_ms": int((time.time() - pipeline_start_time) * 1000),
+                    "errors": [err_msg]
+                }
+
+            pdf_filename = math_res.get("output_file")
+            output_file_name = f"{task_id}/{pdf_filename}" if pdf_filename else None
+
+            if step_cursor < len(steps):
+                steps[step_cursor]["status"] = "COMPLETED"
+                steps[step_cursor]["timestamp"] = datetime.now().strftime("%H:%M:%S")
+                steps[step_cursor]["result"] = f"Extracted inputs for {math_res.get('calculation_type', 'Math Task')}"
+                step_cursor += 1
+
+            if step_cursor < len(steps):
+                steps[step_cursor]["status"] = "COMPLETED"
+                steps[step_cursor]["timestamp"] = datetime.now().strftime("%H:%M:%S")
+                steps[step_cursor]["result"] = f"Calculated: {math_res.get('expression_evaluated')}"
+                step_cursor += 1
+
+            if step_cursor < len(steps):
+                steps[step_cursor]["status"] = "COMPLETED"
+                steps[step_cursor]["timestamp"] = datetime.now().strftime("%H:%M:%S")
+                steps[step_cursor]["result"] = f"Generated PDF Calculation Report: {pdf_filename}"
+                step_cursor += 1
+
+            if step_cursor < len(steps):
+                verify_res = OutputVerifier.verify(output_file_name, task_type="pitting_math_qa")
+                verification_result = verify_res
+                if verify_res["status"] == "passed":
+                    steps[step_cursor]["status"] = "COMPLETED"
+                else:
+                    steps[step_cursor]["status"] = "FAILED"
+                    errors.append(f"PDF calculation report verification failed: {verify_res.get('error')}")
+                steps[step_cursor]["timestamp"] = datetime.now().strftime("%H:%M:%S")
+                steps[step_cursor]["result"] = f"{verify_res.get('verdict', 'VERIFIED')} ({len(verify_res.get('checks', []))} checks)"
+                tools_called.append("generate_pdf")
+                tools_called.append("verify_output")
+                step_cursor += 1
+
+        # BRANCH 4: Coding Task Execution
+        elif routing.get("has_code", False) or routing.get("selected_agent") == "Coding Agent" or routing.get("task_type") in ["code_agent", "coding_task"]:
+            sandbox_execution_data = None
             code_res = coding_agent.execute(task_id, prompt, file_names)
             sandbox_execution_data = code_res.get("sandbox_execution", {})
             tools_called.append("read_file")
-            tools_called.append("run_python_sandboxed")
+            tools_called.append("run_code_sandboxed")
+            lang = code_res.get("language", "python").capitalize()
 
             if code_res.get("status") == "INPUT_REQUIRED":
                 for s in steps[step_cursor:]:
@@ -310,21 +604,22 @@ class AgentExecutorEngine:
                     "sandbox_execution": sandbox_execution_data
                 }
 
-            # Code analyzed
+            # Step: Code generated
             if step_cursor < len(steps):
                 steps[step_cursor]["status"] = "COMPLETED"
                 steps[step_cursor]["timestamp"] = datetime.now().strftime("%H:%M:%S")
-                steps[step_cursor]["result"] = "AST syntax and logic defect analyzed."
+                steps[step_cursor]["result"] = f"Generated executable {lang} code via Qwen2.5-Coder."
                 step_cursor += 1
 
-            # Code fixed
+            # Step: Code prepared
+            output_file_name = f"{task_id}/{code_res.get('output_file')}"
             if step_cursor < len(steps):
                 steps[step_cursor]["status"] = "COMPLETED"
                 steps[step_cursor]["timestamp"] = datetime.now().strftime("%H:%M:%S")
-                steps[step_cursor]["result"] = "Generated corrected code via Qwen2.5-Coder."
+                steps[step_cursor]["result"] = f"Prepared {code_res.get('output_file')}."
                 step_cursor += 1
 
-            # Sandbox execution
+            # Step: Sandbox execution
             sb_info = code_res.get("sandbox_execution", {})
             sb_status = sb_info.get("status", "FAILED")
             if step_cursor < len(steps):
@@ -339,24 +634,18 @@ class AgentExecutorEngine:
                 log_event("SANDBOX", f"Docker execution result: {sb_status}", {"info": sb_info})
                 step_cursor += 1
 
-            output_file_name = f"{task_id}/{code_res.get('output_file')}"
-
-            # Generated file
-            if step_cursor < len(steps):
-                steps[step_cursor]["status"] = "COMPLETED"
-                steps[step_cursor]["timestamp"] = datetime.now().strftime("%H:%M:%S")
-                steps[step_cursor]["result"] = f"Saved {code_res.get('output_file')} in outputs directory."
-                step_cursor += 1
-
-            # Verification
+            # Step: Verification
             if step_cursor < len(steps):
                 verify_res = OutputVerifier.verify(output_file_name, task_type="coding_task", sandbox_execution=sb_info)
                 verification_result = verify_res
                 if code_res.get("status") == "VERIFIED" and verify_res["status"] == "passed":
                     steps[step_cursor]["status"] = "COMPLETED"
+                elif "GENERATED" in str(code_res.get("status")) or verify_res.get("status") == "not_run":
+                    steps[step_cursor]["status"] = "COMPLETED"
+                    steps[step_cursor]["result"] = f"Generated Code Output Ready ({code_res.get('output_file')}) - Sandbox Skipped (Docker Offline)"
                 else:
                     steps[step_cursor]["status"] = "FAILED"
-                    errors.append(f"Coding verification failed: {verify_res.get('error', 'Sandbox execution or retry loop failed')}")
+                    errors.append(f"Coding verification failed: {verify_res.get('error', 'Sandbox execution failed')}")
                 tools_called.append("verify_output")
                 step_cursor += 1
 
@@ -853,7 +1142,7 @@ class AgentExecutorEngine:
                     errors.append(verification_result.get("error", "Verification failed"))
                 step_cursor += 1
 
-        is_success = (not errors) and (output_file_name is not None) and (verification_result.get("status") == "passed")
+        is_success = (not errors) and (verification_result.get("status") == "passed")
         if is_success:
             final_status = "COMPLETED"
         elif verification_result.get("status") == "not_run" or (sandbox_execution_data and sandbox_execution_data.get("status") in ["UNAVAILABLE", "ENGINE_NOT_RUNNING", "NOT_RUN"]):

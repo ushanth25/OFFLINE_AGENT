@@ -32,49 +32,44 @@ class AgentPlanner:
         })
         step_num += 1
 
-        # Step 3: Workspace Loading
-        steps.append({
-            "step_number": step_num,
-            "title": "Input files staged",
-            "description": "Load input documents or media from safe uploads sandbox",
-            "status": "PENDING"
-        })
-        step_num += 1
+        # Step 3: Workspace Loading (for document/media tasks or when files uploaded)
+        if not has_code:
+            steps.append({
+                "step_number": step_num,
+                "title": "Input files staged",
+                "description": "Load input documents or media from safe uploads sandbox",
+                "status": "PENDING"
+            })
+            step_num += 1
 
         # Branches based on task type
         if has_code:
+            lang_name = "Java" if "java" in goal.lower() else ("Python" if "python" in goal.lower() or "factorial" in goal.lower() else ("C" if "c program" in goal.lower() else "Code"))
             steps.append({
                 "step_number": step_num,
-                "title": "Code syntax & logic analyzed",
-                "description": "Parse AST structure, detect bugs, and identify error points",
+                "title": "Code generated",
+                "description": f"Generate {lang_name} program using Qwen2.5-Coder 7B",
                 "status": "PENDING"
             })
             step_num += 1
             steps.append({
                 "step_number": step_num,
-                "title": "Code corrected via Qwen2.5-Coder",
-                "description": "Generate robust corrected implementation with unit test harness",
+                "title": f"{lang_name} code prepared",
+                "description": f"Prepare standalone {lang_name} source file",
                 "status": "PENDING"
             })
             step_num += 1
             steps.append({
                 "step_number": step_num,
-                "title": "Docker sandbox test execution",
-                "description": "Run corrected script in network-isolated container sandbox",
-                "status": "PENDING"
-            })
-            step_num += 1
-            steps.append({
-                "step_number": step_num,
-                "title": "Output code generated",
-                "description": "Write verified fixed_script.py to outputs directory",
+                "title": "Docker sandbox execution attempted",
+                "description": "Execute code inside network-isolated Docker sandbox container",
                 "status": "PENDING"
             })
             step_num += 1
             steps.append({
                 "step_number": step_num,
                 "title": "Output verified",
-                "description": "Run AST and execution verification checks",
+                "description": "Run output verification and integrity checks",
                 "status": "PENDING"
             })
 
@@ -122,7 +117,7 @@ class AgentPlanner:
                 "status": "PENDING"
             })
 
-        elif task_type == "presentation_task":
+        elif task_type in ["slide_presentation", "presentation_task"]:
             steps.append({
                 "step_number": step_num,
                 "title": "Text & media extracted",
@@ -163,6 +158,35 @@ class AgentPlanner:
                 "step_number": step_num,
                 "title": "Output verified",
                 "description": "Check presentation slide count and layout integrity",
+                "status": "PENDING"
+            })
+
+        elif task_type in ["pitting_math_qa", "math_engineering"]:
+            steps.append({
+                "step_number": step_num,
+                "title": "Numerical parameters & formula identified",
+                "description": "Extract numerical values, units, and mathematical formulas from prompt",
+                "status": "PENDING"
+            })
+            step_num += 1
+            steps.append({
+                "step_number": step_num,
+                "title": "Formulas & calculations computed",
+                "description": "Execute deterministic calculation engine and unit validation",
+                "status": "PENDING"
+            })
+            step_num += 1
+            steps.append({
+                "step_number": step_num,
+                "title": "Pitting_Math_QA_Report.pdf generated",
+                "description": "Generate 10-section PDF calculation report with step-by-step verification",
+                "status": "PENDING"
+            })
+            step_num += 1
+            steps.append({
+                "step_number": step_num,
+                "title": "Output verified",
+                "description": "Verify PDF calculation report integrity and audit seal",
                 "status": "PENDING"
             })
 

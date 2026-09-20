@@ -1,0 +1,50 @@
+[
+  {
+    "filename": "normal_01.png",
+    "expected_class": "normal",
+    "expected_result": "NO_OBVIOUS_DEFECT",
+    "expected_decision": "APPROVED",
+    "source": "synthetic_reference",
+    "purpose": "evaluation_and_workflow_testing_only"
+  },
+  {
+    "filename": "normal_02.png",
+    "expected_class": "normal",
+    "expected_result": "NO_OBVIOUS_DEFECT",
+    "expected_decision": "APPROVED",
+    "source": "synthetic_reference",
+    "purpose": "evaluation_and_workflow_testing_only"
+  },
+  {
+    "filename": "normal_03.png",
+    "expected_class": "normal",
+    "expected_result": "NO_OBVIOUS_DEFECT",
+    "expected_decision": "APPROVED",
+    "source": "synthetic_reference",
+    "purpose": "evaluation_and_workflow_testing_only"
+  },
+  {
+    "filename": "normal_04.png",
+    "expected_class": "normal",
+    "expected_result": "NO_OBVIOUS_DEFECT",
+    "expected_decision": "APPROVED",
+    "source": "synthetic_reference",
+    "purpose": "evaluation_and_workflow_testing_only"
+  },
+  {
+    "filename": "normal_05.png",
+    "expected_class": "normal",
+    "expected_result": "NO_OBVIOUS_DEFECT",
+    "expected_decision": "APPROVED",
+    "source": "synthetic_reference",
+    "purpose": "evaluation_and_workflow_testing_only"
+  },
+  {
+    "filename": "normal_06.png",
+    "expected_class": "normal",
+    "expected_result": "NO_OBVIOUS_DEFECT",
+    "expected_decision": "APPROVED",
+    "source": "synthetic_reference",
+    "purpose": "evaluation_and_workflow_testing_only"
+  }
+]

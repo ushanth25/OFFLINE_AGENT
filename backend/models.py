@@ -10,6 +10,7 @@ class TaskRequest(BaseModel):
     task_id: str
     file_names: List[str] = []
     prompt: str
+    workflow_type: Optional[str] = None
 
 class TaskRoutingResponse(BaseModel):
     task_type: str
