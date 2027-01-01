@@ -164,8 +164,9 @@ def test_document_generators(tmp_path):
     assert pptx_path.exists()
 
 # 9. Output Verifier
-def test_output_verifier():
-    docx_verify = OutputVerifier.verify("Approval_Note.docx", task_type="document_analysis", rag_sources=[{"source": "sop.pdf"}])
+def test_output_verifier(tmp_path):
+    test_document_generators(tmp_path)
+    docx_verify = OutputVerifier.verify("TASK-TEST-DOCX/Approval_Note.docx", task_type="document_analysis", rag_sources=[{"source": "sop.pdf"}])
     assert docx_verify["status"] == "passed"
     assert len(docx_verify["checks"]) > 0
 

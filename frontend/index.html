@@ -305,6 +305,12 @@
                 </div>
             </section>
 
+            <!-- Inspection Decision -->
+            <div id="decision-banner" role="status" class="hidden border rounded-2xl p-5">
+                <div id="decision-label" class="text-lg font-bold"></div>
+                <p id="decision-reason" class="text-sm mt-1"></p>
+            </div>
+
             <!-- Output Download Banner -->
             <div id="output-banner" class="hidden bg-[#E8F4EC] border border-[#C6E7D2] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
                 <div class="flex items-center gap-4">
@@ -486,6 +492,19 @@
         { step_number: 10, title: "Output verified", result: "Run output integrity verifier" }
     ];
 
+    // Files belong to one task ID, so a finished task's files must not carry over to the next task
+    let taskHasRun = true;
+    function startNewTaskIfFinished() {
+        if (!taskHasRun) return;
+        taskHasRun = false;
+        activeFiles = [];
+        showDecision(null);
+        document.getElementById("output-banner").classList.add("hidden");
+        renderAttachments();
+        currentTaskId = "TASK-" + Math.floor(100000 + Math.random() * 900000);
+        document.getElementById("task-id-badge").innerText = currentTaskId;
+    }
+
     function selectTaskCard(type) {
         selectedWorkflow = type;
         const promptInput = document.getElementById("prompt-input");
@@ -532,8 +551,7 @@
             promptInput.value = "Calculate the corrosion rate and pitting factor.\nInitial thickness: 10 mm\nRemaining thickness: 8.5 mm\nExposure time: 5 years\n\nPit depths:\n0.8 mm\n1.2 mm\n0.6 mm\n1.5 mm\n0.9 mm";
         }
 
-        currentTaskId = "TASK-" + Math.floor(100000 + Math.random() * 900000);
-        document.getElementById("task-id-badge").innerText = currentTaskId;
+        startNewTaskIfFinished();
         renderInitialStepper(defaultSteps);
         addTerminalLog("TASK_SELECT", `Selected task workflow: ${type.toUpperCase()}. Task ID: ${currentTaskId}`, "text-emerald-400");
     }
@@ -658,6 +676,7 @@
 
     async function uploadFileList(files) {
         if (!files || files.length === 0) return;
+        startNewTaskIfFinished();
 
         const formData = new FormData();
         for (let i = 0; i < files.length; i++) {
@@ -805,6 +824,17 @@
         document.getElementById("health-modal").classList.add("hidden");
     }
 
+    function showDecision(decision, reason) {
+        const styles = {
+            APPROVED: "bg-emerald-50 border-emerald-300 text-emerald-900",
+            REJECT: "bg-rose-50 border-rose-300 text-rose-900"
+        };
+        const banner = document.getElementById("decision-banner");
+        banner.className = `border rounded-2xl p-5 ${styles[decision] || "bg-amber-50 border-amber-300 text-amber-900"} ${decision ? "" : "hidden"}`;
+        document.getElementById("decision-label").innerText = decision ? `DECISION: ${decision.replace("_", " ")}` : "";
+        document.getElementById("decision-reason").innerText = reason || "";
+    }
+
     async function executeAgentWorkflow() {
         const prompt = document.getElementById("prompt-input").value;
         const btn = document.getElementById("run-btn");
@@ -816,6 +846,7 @@
         statusBadge.innerText = "STATUS: RUNNING PIPELINE...";
         statusBadge.className = "text-xs bg-amber-100 text-amber-800 px-3 py-1 rounded-full border border-amber-200 font-bold animate-pulse";
         outputBanner.classList.add("hidden");
+        showDecision(null);
         document.getElementById("sandbox-result-panel").classList.add("hidden");
 
         // Automatically switch to pipeline view to show live execution!
@@ -845,6 +876,7 @@
 
             if (runRes.ok) {
                 const result = await runRes.json();
+                showDecision(result.decision, result.decision_reason);
 
                 // Update Stepper steps
                 const steps = (result.plan && result.plan.steps) ? result.plan.steps : [];
@@ -945,14 +977,17 @@
                 }
 
                 // Show Output Banner if COMPLETED and output file exists
-                if (result.status === "COMPLETED" && result.output_file && isVerified) {
+                const notRun = result.status === "NOT_RUN";
+                document.getElementById("output-banner-title").innerText = notRun ? "CODE GENERATED, NOT RUN (DOCKER IS OFF)" : "OFFICIAL OUTPUT GENERATED & VERIFIED";
+                document.getElementById("verification-status-tag").innerText = notRun ? "UNTESTED" : "PASS";
+                if (result.output_file && (notRun || (result.status === "COMPLETED" && isVerified))) {
                     outputBanner.classList.remove("hidden");
                     const downloadBtn = document.getElementById("download-output-btn");
                     downloadBtn.href = `${API_BASE}/outputs/${result.output_file}`;
                     downloadBtn.setAttribute("download", result.output_file);
                     downloadBtn.setAttribute("target", "_blank");
                     document.getElementById("download-btn-text").innerText = `DOWNLOAD ${result.output_file.toUpperCase()}`;
-                    document.getElementById("output-details-text").innerText = `${result.output_file} • Verified via Output Verifier & logged to SQLite audit database.`;
+                    document.getElementById("output-details-text").innerText = notRun ? `${result.output_file} • Review before use. It has not been executed.` : `${result.output_file} • Verified via Output Verifier & logged to SQLite audit database.`;
                 } else {
                     outputBanner.classList.add("hidden");
                 }
@@ -978,6 +1013,7 @@
             statusBadge.innerText = "STATUS: FAILED";
             statusBadge.className = "text-xs bg-rose-100 text-rose-800 px-3 py-1 rounded-full border border-rose-200 font-bold";
         } finally {
+            taskHasRun = true;
             btn.disabled = false;
             btn.classList.remove("opacity-50", "cursor-not-allowed");
         }

@@ -28,3 +28,7 @@ outputs/*
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Third-party training photos (licence terms) and the Severstal demo photos
+training_data/
+demo_inputs/**/severstal_*

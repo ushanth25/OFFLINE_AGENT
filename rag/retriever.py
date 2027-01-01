@@ -20,7 +20,14 @@ class KnowledgeRetriever:
                 pass
 
         query_vec = LocalEmbedder.embed_query(query)
-        raw_results = self.vector_store.search(query_vec, top_k=top_k)
+        raw_results = []
+        seen = set()
+        # Each SOP is indexed as both .pdf and .txt, so drop the second copy of the same passage
+        for r in self.vector_store.search(query_vec, top_k=top_k * 2):
+            key = " ".join(r.get("text", "").split())[:150]
+            if key not in seen:
+                seen.add(key)
+                raw_results.append(r)
 
         backend_info = LocalEmbedder.get_backend_info()
         formatted_results = []

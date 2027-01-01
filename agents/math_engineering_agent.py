@@ -283,12 +283,12 @@ class MathEngineeringAgent(BaseAgent):
         )
 
         sop_limit = 0.30
-        status_verdict = "PASSED (WITHIN SOP TOLERANCE)" if corrosion_rate <= sop_limit else "EXCEEDS SOP CORROSION LIMIT"
+        status_verdict = "WITHIN THE LIMIT" if max_pit_depth <= sop_limit else "EXCEEDS THE LIMIT, REJECT"
 
         engineering_interp = (
             f"Corrosion rate evaluated at {corrosion_rate} mm/year with a pitting factor of {pitting_factor}. "
             f"Maximum pit depth recorded is {max_pit_depth} mm vs average depth {avg_pit_depth} mm. "
-            f"Compliance status against standard 0.30 mm/yr SOP limit: {status_verdict}."
+            f"Maximum pit depth against the 0.30 mm limit in SOP-SFC-2026 section 2.4: {status_verdict}."
         )
 
         pdf_filename = f"Pitting_Math_QA_Report_{task_id}.pdf"

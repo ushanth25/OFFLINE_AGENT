@@ -10,6 +10,8 @@ KNOWLEDGE_BASE_DIR = BASE_DIR / "knowledge_base"
 DOCUMENTS_DIR = KNOWLEDGE_BASE_DIR / "documents"
 INDEX_DIR = KNOWLEDGE_BASE_DIR / "index"
 LOGS_DIR = BASE_DIR / "logs"
+DEFECT_TRAINING_DIR = BASE_DIR / "training_data"
+DEFECT_MODEL_PATH = BASE_DIR / "llm" / "defect_model.npz"
 AUDIT_DB_PATH = LOGS_DIR / "audit.db"
 
 # Ensure directories exist
@@ -70,5 +72,6 @@ OLLAMA_PLANNER_MODEL = os.getenv("OLLAMA_PLANNER_MODEL", "qwen2.5-coder:7b")
 OLLAMA_VISION_MODEL = os.getenv("OLLAMA_VISION_MODEL", "qwen2.5vl:3b")
 OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL", "nomic-embed-text")
 USE_OLLAMA = os.getenv("USE_OLLAMA", "true").lower() in ("true", "1", "yes")
-OLLAMA_REQUEST_TIMEOUT = float(os.getenv("OLLAMA_REQUEST_TIMEOUT", "60.0"))
+# The first request loads the model from disk, which alone can take over a minute
+OLLAMA_REQUEST_TIMEOUT = float(os.getenv("OLLAMA_REQUEST_TIMEOUT", "300.0"))
 

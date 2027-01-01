@@ -214,6 +214,8 @@ class AgentExecutorEngine:
 
         extracted_doc_text = ""
         vision_analysis_text = ""
+        photo_findings = ""
+        decision_res = {}
         rag_sources = {}
         rag_sources_api = []
         tools_called = []
@@ -948,18 +950,21 @@ class AgentExecutorEngine:
                 vis_start = time.time()
                 vis_res = vision_agent.execute(task_id, prompt, file_names)
                 vision_analysis_text = vis_res.get("image_analysis", "")
+                photo_findings = vis_res.get("defect_findings", "")
                 vis_ms = int((time.time() - vis_start) * 1000)
 
                 if step_cursor < len(steps):
                     steps[step_cursor]["status"] = "COMPLETED"
                     steps[step_cursor]["timestamp"] = datetime.now().strftime("%H:%M:%S")
-                    steps[step_cursor]["result"] = f"Visual assessment completed in {vis_ms}ms: {vision_analysis_text[:80]}..."
+                    steps[step_cursor]["result"] = f"{photo_findings} ({vis_ms}ms)"
                     step_cursor += 1
-                log_event("VISION_VL", f"Multimodal image inspection complete ({vis_ms}ms).", {"analysis": vision_analysis_text[:120]})
+                log_event("VISION_VL", f"Multimodal image inspection complete ({vis_ms}ms).", {"analysis": vision_analysis_text[:120], "findings": photo_findings})
 
             # 7. Search Local Knowledge (RAG)
             rag_start = time.time()
-            rag_res = MCPClient.call_tool("search_knowledge_base", {"query": prompt, "top_k": 5}, task_id=task_id)
+            # Search with the findings too: the preset prompts are identical for every upload
+            rag_query = f"{photo_findings}\n{extracted_doc_text[:2000]}\n{prompt}".strip()
+            rag_res = MCPClient.call_tool("search_knowledge_base", {"query": rag_query, "top_k": 5}, task_id=task_id)
             rag_results = rag_res.get("data", [])
             rag_ms = int((time.time() - rag_start) * 1000)
             tools_called.append("search_knowledge_base")
@@ -994,7 +999,7 @@ class AgentExecutorEngine:
             # 8. Synthesize Findings & Decide with local compliance DecisionEngine
             decision_res = DecisionEngine.evaluate(
                 task_id=task_id,
-                image_analysis=vision_analysis_text,
+                image_analysis=photo_findings,
                 document_text=extracted_doc_text,
                 sop_rules=rag_results,
                 prompt=prompt
@@ -1018,17 +1023,20 @@ class AgentExecutorEngine:
             analysis_synthesis = (
                 f"DECISION: {decision_res['decision']}\n"
                 f"REASON: {decision_res['reason']}\n"
-                f"DETECTED ANOMALY: {decision_res['detected_defect']} (Severity: {decision_res['severity']}, Confidence: {decision_res['confidence']})\n\n"
+                f"DETECTED ANOMALY: {decision_res['detected_defect']} (Severity: {decision_res['severity']})\n\n"
             )
             
             # Synthesize detailed description with Local LLM (only using accepted rules as context)
             synth_start = time.time()
             try:
-                llm_response = LocalLLM.generate(
+                # Nothing was submitted to write about, so do not make the user wait for the model
+                llm_response = "" if decision_res["decision"] == "INSUFFICIENT_EVIDENCE" else LocalLLM.generate(
                     prompt=prompt,
                     document_text=extracted_doc_text,
                     rag_context=accepted_list,
-                    image_analysis=vision_analysis_text
+                    image_analysis=f"Photo results (AI descriptions are unverified and not used for the decision):\n{vision_analysis_text}" if photo_findings else "",
+                    decision=decision_res["decision"],
+                    reason=decision_res["reason"]
                 )
                 if llm_response:
                     analysis_synthesis += f"DETAILED ANALYSIS SYNTHESIS:\n{llm_response}"
@@ -1053,13 +1061,15 @@ class AgentExecutorEngine:
 
             # Check for INSUFFICIENT_EVIDENCE
             if decision_res.get("decision") == "INSUFFICIENT_EVIDENCE":
-                errors.append("INSUFFICIENT_EVIDENCE: No physical inspection document or image evidence provided.")
+                errors.append(f"INSUFFICIENT_EVIDENCE: {decision_res['reason']}")
                 for s in steps[step_cursor:]:
                     s["status"] = "BLOCKED"
                     s["result"] = "Halted: Insufficient evidence"
                 return {
                     "task_id": task_id,
                     "status": "INSUFFICIENT_EVIDENCE",
+                    "decision": decision_res["decision"],
+                    "decision_reason": decision_res["reason"],
                     "prompt": prompt,
                     "uploaded_files": file_names,
                     "routing": routing,
@@ -1177,12 +1187,14 @@ class AgentExecutorEngine:
         return {
             "task_id": task_id,
             "status": final_status,
+            "decision": decision_res.get("decision"),
+            "decision_reason": decision_res.get("reason"),
             "prompt": prompt,
             "uploaded_files": file_names,
             "routing": routing,
             "plan": {"goal": prompt, "steps": steps},
             "rag_sources": rag_sources_api,
-            "output_file": output_file_name if is_success else None,
+            "output_file": output_file_name if is_success or final_status == "NOT_RUN" else None,
             "verification": verification_result,
             "sandbox_execution": sandbox_execution_data,
             "execution_logs": execution_logs,

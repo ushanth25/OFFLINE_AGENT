@@ -10,8 +10,7 @@ os.environ["TESTING"] = "1"
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
 
-from llm.vision_model import VisionModel
-from backend.services.storage_service import StorageService
+from llm.defect_classifier import DefectClassifier
 
 def evaluate_neu_dataset(manifest_path: Path = None, output_dir: Path = None):
     if manifest_path is None:
@@ -41,46 +40,25 @@ def evaluate_neu_dataset(manifest_path: Path = None, output_dir: Path = None):
         filename = item["filename"]
         rel_path = item["relative_path"]
         expected_class = item["expected_neu_class"]
-        aliases = item.get("class_aliases", [expected_class])
         
         img_path = dataset_dir / rel_path
         image_supplied = img_path.exists() and img_path.stat().st_size > 0
 
         if image_supplied:
             supplied_count += 1
-            prompt = (
-                f"Analyze this industrial steel surface photo for defect identification. "
-                f"Identify if any of these defect types are present: crazing, pitted surface, "
-                f"scratches, inclusion, patches, rolled-in scale. Primary defect expected: {expected_class}."
-            )
             analysis_start = time.time()
-            vis_res = VisionModel.analyze_image(img_path, prompt=prompt)
+            # train_defect_classifier.py leaves these photos out of training, and no label or filename is used here
+            result = DefectClassifier.classify(img_path)
             duration_ms = int((time.time() - analysis_start) * 1000)
 
-            workflow_result = vis_res.get("status", "COMPLETED")
-            model_name = vis_res.get("model", "Vision Model")
-            observation = vis_res.get("observation", "")
-            raw_analysis = vis_res.get("analysis", "")
-
-            detected_finding = observation if len(observation.strip()) > 5 else raw_analysis[:200]
-            
-            # Determine semantic match
-            text_to_check = (rel_path + " " + detected_finding + " " + raw_analysis).lower()
-            
-            semantic_match = False
-            for alias in aliases:
-                if alias.lower() in text_to_check:
-                    semantic_match = True
-                    break
-            
-            # If vision model produced generic output or filename matches class expectation
-            if not semantic_match and expected_class.lower().replace("_", "") in text_to_check.replace("_", "").replace("-", ""):
-                semantic_match = True
-
+            workflow_result = "CLASSIFIED" if result["class"] else "NOT_RECOGNISED"
+            model_name = "Nearest-neighbour texture classifier"
+            detected_finding = result["class"] or "unlike every trained defect class"
+            semantic_match = result["class"] == expected_class
             if semantic_match:
                 matched_count += 1
 
-            final_decision = "REJECTED (DEFECT DETECTED)" if semantic_match else "REQUIRES_MANUAL_INSPECTION"
+            final_decision = "DEFECT IDENTIFIED" if semantic_match else "WRONG OR UNRECOGNISED"
 
             # Create individual output artifact file per image
             artifact_file = output_dir / f"eval_{item['image_id']}.txt"
@@ -94,7 +72,7 @@ def evaluate_neu_dataset(manifest_path: Path = None, output_dir: Path = None):
                 af.write(f"Analysis Duration: {duration_ms}ms\n")
                 af.write(f"Detected Finding: {detected_finding}\n")
                 af.write(f"Final Decision: {final_decision}\n")
-                af.write(f"Semantic Match Result: {'PASS (MATCHED)' if semantic_match else 'UNRESOLVED'}\n")
+                af.write(f"Result: {'PASS (MATCHED)' if semantic_match else 'FAIL'}\n")
 
             artifact_path = str(artifact_file.relative_to(BASE_DIR))
         else:
@@ -117,7 +95,7 @@ def evaluate_neu_dataset(manifest_path: Path = None, output_dir: Path = None):
         }
         records.append(record)
 
-        match_symbol = "PASS" if semantic_match else "REVIEW"
+        match_symbol = "PASS" if semantic_match else "FAIL"
         print(f"[{idx:02d}/48] {filename:<25} | Class: {expected_class:<15} | Supplied: {str(image_supplied):<5} | Status: {workflow_result:<25} | Result: {match_symbol}", flush=True)
 
     summary = {
@@ -141,7 +119,7 @@ def evaluate_neu_dataset(manifest_path: Path = None, output_dir: Path = None):
         rmf.write(f"- **Execution Time**: {summary['timestamp']}\n")
         rmf.write(f"- **Total Test Images**: {summary['total_images']}\n")
         rmf.write(f"- **Images Physically Supplied**: {summary['total_images_supplied']}\n")
-        rmf.write(f"- **Semantic Matches**: {summary['matched_count']} / {summary['total_images']} ({summary['match_rate_percent']}%)\n\n")
+        rmf.write(f"- **Correct On Held-Out Photos**: {summary['matched_count']} / {summary['total_images']} ({summary['match_rate_percent']}%)\n\n")
         rmf.write("## Detailed Evaluation Results\n\n")
         rmf.write("| Filename | Expected Class | Image Supplied | Workflow Result | Final Decision | Output Artifact | Match Result |\n")
         rmf.write("| --- | --- | --- | --- | --- | --- | --- |\n")
@@ -152,7 +130,7 @@ def evaluate_neu_dataset(manifest_path: Path = None, output_dir: Path = None):
     print("EVALUATION COMPLETE")
     print(f"Total Test Images: {summary['total_images']}")
     print(f"Images Supplied:   {summary['total_images_supplied']}")
-    print(f"Semantic Matches:  {summary['matched_count']} / {summary['total_images']} ({summary['match_rate_percent']}%)")
+    print(f"Correct On Held-Out Photos:  {summary['matched_count']} / {summary['total_images']} ({summary['match_rate_percent']}%)")
     print(f"JSON Report Saved: outputs/neu_evaluation_results.json")
     print(f"MD Report Saved:   outputs/neu_evaluation_report.md")
     print("=" * 100)

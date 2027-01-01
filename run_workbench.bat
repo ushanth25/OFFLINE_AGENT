@@ -1,4 +1,5 @@
 @echo off
+cd /d "%~dp0"
 chcp 65001 >nul
 set PYTHONIOENCODING=utf-8
 title Sovereign AI Workbench - SIH26117 Offline Air-Gapped Multi-Agent System
@@ -7,6 +8,7 @@ cls
 echo ==============================================================================
 echo             SOVEREIGN ON-PREMISE AI WORKBENCH - SIH26117
 echo ==============================================================================
+curl -s -o nul http://127.0.0.1:11434 || start "Ollama" /min ollama serve
 echo [INFO] Running Preflight Local System Verification...
 echo.
 
@@ -17,7 +19,7 @@ echo [INFO] Starting FastAPI Local Server...
 echo [INFO] Opening Web Interface at http://127.0.0.1:8000
 echo.
 
-start "" cmd /c "python -c ""import time, urllib.request; [time.sleep(0.5) for _ in range(60) if not (lambda: [True if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=1).getcode()==200 else False][0])()]"" && start http://127.0.0.1:8000"
+start "" /min cmd /c "for /l %%i in (1,1,90) do (curl -s -o nul http://127.0.0.1:8000/ && (start http://127.0.0.1:8000 & exit) || ping -n 2 127.0.0.1 >nul)"
 
-python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 pause

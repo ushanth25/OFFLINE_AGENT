@@ -15,7 +15,9 @@ class LocalLLM:
         prompt: str,
         document_text: str = "",
         rag_context: List[Dict[str, Any]] = [],
-        image_analysis: str = ""
+        image_analysis: str = "",
+        decision: str = "MANUAL_REVIEW",
+        reason: str = ""
     ) -> str:
         # Format evidence from RAG context
         evidence_str = ""
@@ -35,7 +37,9 @@ class LocalLLM:
             system_prompt = (
                 "You are an expert Sovereign AI Industrial Inspector and Quality Assurance Agent operating offline.\n"
                 "Your objective is to produce a rigorous, structured technical inspection and compliance note.\n"
-                "You must strictly evaluate findings against SOP limits and decide whether to APPROVE, CONDITIONALLY APPROVE, or REJECT.\n"
+                "The decision has already been made by the SOP rule engine and is given to you. Explain it. Never change it or state a different one.\n"
+                "Write at most 250 words in total.\n"
+                "If a measurement is not in the input, say it is missing. Never invent values.\n"
                 "You must strictly include the following sections:\n"
                 "SUBJECT:\n"
                 "BACKGROUND:\n"
@@ -49,13 +53,14 @@ class LocalLLM:
 
             user_msg = (
                 f"Task / Instruction: {prompt}\n\n"
-                f"=== DOCUMENT TEXT ===\n{document_text if document_text else 'No primary document text provided.'}\n\n"
+                f"=== FINAL DECISION ===\n{decision}: {reason}\n\n"
+                f"=== DOCUMENT TEXT ===\n{document_text[:3000] if document_text else 'No primary document text provided.'}\n\n"
                 f"=== VISUAL INSPECTION FINDINGS ===\n{image_analysis if image_analysis else 'No visual image findings.'}\n\n"
                 f"=== RETRIEVED SOP CONTEXT (RAG) ===\n{evidence_str if evidence_str else 'No specific SOP rules retrieved.'}\n\n"
                 "Evaluate compliance and generate the complete inspection note with all required sections."
             )
 
-            ollama_response = OllamaClient.generate(prompt=user_msg, system_prompt=system_prompt, model=OLLAMA_TEXT_MODEL)
+            ollama_response = OllamaClient.generate(prompt=user_msg, system_prompt=system_prompt, model=OLLAMA_TEXT_MODEL, max_tokens=700)
             if ollama_response and len(ollama_response.strip()) > 50:
                 return ollama_response.strip()
 
@@ -65,7 +70,6 @@ class LocalLLM:
 
         # Fallback dynamic structured synthesis logic
         findings = []
-        combined_text = f"{document_text}\n{image_analysis}".lower()
 
         if document_text:
             lines = [line.strip() for line in document_text.split("\n") if line.strip()]
@@ -87,26 +91,6 @@ class LocalLLM:
                 for sentence in txt.split("."):
                     if any(kw in sentence.lower() for kw in ["must", "shall", "require", "standard", "procedure", "threshold", "limit", "compliance", "tolerance", "zero tolerance"]):
                         sop_reqs.append(sentence.strip())
-
-        # Intelligent Compliance Evaluation Logic
-        is_critical_failure = any(kw in combined_text for kw in [
-            "crazing", "crack", "fracture", "fissure", "leak", "failure", "rupture", "exceed", "critical",
-            "pitting depth > 0.3", "inclusion > 2", "corrosion > 0.5", "pressure > 5", "vibration > 2.8"
-        ])
-
-        is_minor_warning = any(kw in combined_text for kw in [
-            "scratch", "scale", "patch", "wear", "abrasion", "discontinuity", "polishing required", "maintenance"
-        ])
-
-        if is_critical_failure:
-            decision = "REJECTED (NON-COMPLIANT) — Critical structural defect or threshold violation detected. Immediate remediation or component replacement required before clearance."
-            analysis_summary = "The inspection data reveals anomalies exceeding mandatory safety thresholds specified in the applicable SOPs. Defect propagation risk identified."
-        elif is_minor_warning:
-            decision = "CONDITIONAL APPROVAL — Minor surface anomalies observed within serviceable threshold. Scheduled mechanical polishing or descaling required prior to operational deployment."
-            analysis_summary = "Operational parameters are marginally within safety limits, but surface defects require routine maintenance remediation as outlined in SOP Section 2."
-        else:
-            decision = "APPROVED — The inspection report and component parameters meet all technical standards specified in the applicable SOPs. Continuous monitoring recommended."
-            analysis_summary = "The inspection data was cross-evaluated against retrieved local SOP directives. All operational parameters and visual indicators were verified compliant."
 
         # Construct structured analysis
         result = []
@@ -134,7 +118,7 @@ class LocalLLM:
             result.append("- Standard operating procedures applied from local knowledge index.")
 
         result.append("\nANALYSIS & COMPARISON:")
-        result.append(analysis_summary)
+        result.append(reason or "No rule evaluation was supplied.")
 
         result.append(f"\nRECOMMENDATION:\n{decision}")
 

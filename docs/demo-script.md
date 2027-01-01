@@ -1,46 +1,37 @@
-# SIH Demonstration Script
+# Demo Script
 
-## Demo Overview
-Demonstrates the full end-to-end sovereign workflow using sample files:
-- `inspection_report.pdf`
-- `inspection_photo.jpg`
+All files are in `demo_inputs/sir_demo/`. Each inspection takes about 35 to 60 seconds.
 
-## Step-by-Step Demo Flow
+## Before the demo (10 minutes early)
 
-1. **Start System Backend**:
-   ```bash
-   python backend/main.py
-   ```
+1. Plug in the charger and close other heavy programs.
+2. Double-click `run_workbench.bat`. The browser opens by itself.
+3. Run file 1 once as a warm-up. The first run is the slowest.
+4. Turn off Wi-Fi and unplug any network cable.
 
-2. **Open API Interactive Playground**:
-   Navigate to `http://localhost:8000/docs`.
+## The demo
 
-3. **Upload Demonstration Files**:
-   Execute `POST /upload` with `inspection_report.pdf` and `inspection_photo.jpg`.
-   Notice unique Task ID generated (e.g. `TASK-2026-0001`).
+Pick the task card, upload the files, press Run, and read the coloured **DECISION** box.
 
-4. **Trigger Agent Task**:
-   Execute `POST /tasks/{task_id}/run` with Prompt:
-   *"Analyze this inspection report and inspection image using the available SOPs and manuals. Determine the relevant findings and prepare an approval note."*
+| # | Task card | Upload | Expected result | What to say |
+| :- | :--- | :--- | :--- | :--- |
+| 1 | Document / inspection | `1_good_report.txt` and `severstal_clean_steel.png` | **APPROVED** (green) | All four SOP checks passed and the photo matches clean steel. |
+| 2 | Document / inspection | `2_bad_report.txt` | **REJECT** (red) | It lists every limit that was broken. |
+| 3 | Image | `3_cracked_steel.jpg` | **REJECT** (red) | The classifier never saw this photo in training. |
+| 4 | Image | `4_scratched_steel.jpg` | **MANUAL REVIEW** (amber) | A photo cannot show depth, so it asks an engineer. |
+| 5 | Document / inspection | `5_nonsense.txt` | **MANUAL REVIEW** (amber) | It does not approve things it does not understand. |
+| 6 | Calculation | nothing, use the filled-in text | PDF report | Pitting factor 1.5, and the 1.5 mm pit breaks the 0.30 mm limit. |
+| 7 | Data | `test_data/Steel_industry_data.csv` | Excel file | Real statistics from the uploaded file. |
+| 8 | Code | `6_buggy_code.py`, and type "Find and fix the error in this Python code." | Fixed code | Without Docker it says NOT RUN. With Docker it also runs the code. |
 
-5. **Observe Automatic Routing**:
-   - `Task Type`: `multi_modal_inspection`
-   - `Selected Agent`: `Document Agent + Vision Agent`
-   - `Selected Model`: `Local Text Model + Local Vision Model`
+Between tasks, click the next task card. That clears the old files and starts a new task.
 
-6. **Observe Live Step-by-Step Execution**:
-   Step 1 through Step 10 completes with status `COMPLETED`.
+## Questions you may be asked
 
-7. **Review Retrieved RAG Sources**:
-   - `inspection_sop.pdf` (Page 1, Relevance 91%)
-   - `maintenance_manual.pdf` (Page 1, Relevance 86%)
-
-8. **Review Verification Result**:
-   - Status: `VERIFICATION PASSED ✓`
-   - Checks: File exists, approved directory, DOCX readable, required 9 sections present, sources cited.
-
-9. **Open Downloaded Approval Note**:
-   Execute `GET /outputs/Approval_Note.docx` to open real DOCX document.
-
-10. **Test Offline Proof**:
-    Disable Wi-Fi / Ethernet on host machine. Re-run task pipeline. Confirm 100% operational success with 0 external calls.
+- **Where is the data from?** 1,746 defect photos from the NEU-CLS dataset (Northeastern University, China) and 631 real
+  steel photos from the Severstal Kaggle competition.
+- **How accurate is it?** 48 of 48 on defect photos kept out of training, and about 98% in cross-validation. On unseen clean
+  photos it was sure about 33 of 76 and sent nearly all the rest to a person. None of 34 unseen Severstal defects were called clean.
+- **Does the AI decide?** No. Fixed SOP rules decide. The language model writes the explanation.
+- **Is it really offline?** Yes. Models, search, photos and the database are all on this laptop. Wi-Fi is off.
+- **Are any photos AI-generated?** The ones in `test_data/normal_reference*` are. They are not used for training or in this demo.

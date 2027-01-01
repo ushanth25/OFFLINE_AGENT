@@ -1,0 +1,5 @@
+FIELD INSPECTION REPORT - TURBINE UNIT 5
+Operating Pressure: 6.8 Bar
+Vibration Level: 4.9 mm/s RMS
+Crack: YES
+Leak: NO

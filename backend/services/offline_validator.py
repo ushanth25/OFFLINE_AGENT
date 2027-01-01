@@ -242,7 +242,7 @@ class OfflineDependencyValidator:
         Task-aware offline dependency validator.
         Evaluates ONLY the dependencies genuinely required for the specific task:
         - Document/PPT/Excel tasks require text model + RAG index (and vision model if images present).
-        - Coding tasks require code model + Docker sandbox + image.
+        - Coding tasks require code model. Without Docker the code is generated but not run.
         - Vision tasks require vision model.
         """
         all_res = cls.validate_all()
@@ -267,10 +267,7 @@ class OfflineDependencyValidator:
         if has_code:
             if checks.get("code_model") != "OK":
                 missing.append(f"Ollama code model '{OLLAMA_CODE_MODEL}' is not available locally.")
-            if checks.get("docker") != "OK":
-                missing.append("Docker engine is not running or unavailable. Code sandbox disabled.")
-            if checks.get("docker_image") != "OK":
-                missing.append("Required Docker sandbox image 'python:3.10-slim' is missing locally.")
+            # Without Docker the code is still generated, and is clearly marked NOT_RUN
 
         # 3. Document / Presentation / Spreadsheet Workflow Requirements
         if task_type in ("document_analysis", "multi_modal_inspection", "spreadsheet_task", "presentation_task"):

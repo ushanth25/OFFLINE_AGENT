@@ -1,4 +1,5 @@
 import sys
+import threading
 from pathlib import Path
 
 # Add project root to sys.path
@@ -9,12 +10,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.config import APP_TITLE, VERSION
 from backend.routes import health, models_route, files, tasks, rag_route, logs, offline
 from backend.services.audit_service import AuditService
+from llm.ollama_client import OllamaClient
 
 from contextlib import asynccontextmanager
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     AuditService.init_db()
+    # Loading the text model takes over a minute, so do it now instead of during the first task
+    threading.Thread(target=OllamaClient.generate, args=("Reply OK",), kwargs={"max_tokens": 1}, daemon=True).start()
     yield
 
 app = FastAPI(

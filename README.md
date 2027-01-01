@@ -158,7 +158,7 @@ Turn off Wi-Fi or unplug Ethernet. All inference, parsing, OCR, and RAG execute 
 ### Step 4: Launch the Workbench
 Double-click `run_workbench.bat` or run:
 ```bash
-python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 The browser will automatically open to `http://127.0.0.1:8000`.
 
@@ -198,16 +198,32 @@ The browser will automatically open to `http://127.0.0.1:8000`.
 
 ---
 
-## 6. Running Tests
+## 6. How Decisions Are Made
+
+The verdict comes from explicit SOP rules in `agents/decision_engine.py`. The language model only writes the explanation.
+
+| Decision | When |
+| :--- | :--- |
+| **APPROVED** | Pressure, vibration, crack and leak results are all present and all within SOP limits |
+| **REJECT** | Any SOP limit is broken, or a crack or leak is reported |
+| **MANUAL_REVIEW** | A result is missing, a defect has no measurement, or a photo is not recognised |
+| **INSUFFICIENT_EVIDENCE** | No report or photo was uploaded |
+
+Try `demo_inputs/documents/report_pass.txt` and `report_fail.txt` to see two different answers.
+
+**Photo training data:** photos are classified by `llm/defect_classifier.py`, from the training file `llm/defect_model.npz`.
+It was built from 1,746 real NEU-CLS defect photos (Northeastern University, China) and 631 real steel photos from the
+Severstal Kaggle competition. To improve it, add photos to `training_data/<class>/`, run
+`python scripts/train_defect_classifier.py` and restart. `training_data/` is not committed: check the datasets' terms before
+sharing the photos. The pictures in `test_data/normal_reference*` are AI-generated and are never used for training.
+
+---
+
+## 7. Running Tests
 
 Run the full automated test suite:
 ```bash
 python -m pytest tests/
-```
-Output:
-```
-tests\test_all.py ........... [100%]
-11 passed in ~35s
 ```
 Covered tests:
 - `test_health_endpoint` & `test_offline_status`
@@ -222,7 +238,7 @@ Covered tests:
 
 ---
 
-## 7. Security & Air-Gap Guarantees
+## 8. Security & Air-Gap Guarantees
 
 1. **Zero External Sockets:** Outbound socket connections to non-loopback addresses are verified 0.
 2. **Path Traversal Protection:** All uploads are sandboxed to `uploads/{task_id}/` and validated with `StorageService.validate_safe_path()`.

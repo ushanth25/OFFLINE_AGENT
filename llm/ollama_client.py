@@ -54,7 +54,8 @@ class OllamaClient:
 
         cls._last_health_check_time = now
         try:
-            res = requests.get(f"{cls.get_base_url()}/api/tags", timeout=0.5)
+            # Ollama answers slowly while loading a model; a short timeout here looked like "not installed"
+            res = requests.get(f"{cls.get_base_url()}/api/tags", timeout=10.0)
             cls._is_healthy_cached = (res.status_code == 200)
         except Exception:
             cls._is_healthy_cached = False
@@ -66,7 +67,7 @@ class OllamaClient:
         if not cls.is_healthy():
             return []
         try:
-            res = requests.get(f"{cls.get_base_url()}/api/tags", timeout=1.0)
+            res = requests.get(f"{cls.get_base_url()}/api/tags", timeout=10.0)
             if res.status_code == 200:
                 data = res.json()
                 return [m.get("name", "") for m in data.get("models", [])]
@@ -122,7 +123,8 @@ class OllamaClient:
         prompt: str,
         system_prompt: Optional[str] = None,
         model: Optional[str] = None,
-        temperature: float = 0.2
+        temperature: float = 0.2,
+        max_tokens: int = -1
     ) -> Optional[str]:
         if not cls.is_healthy():
             return None
@@ -134,10 +136,16 @@ class OllamaClient:
             "model": model_to_use,
             "prompt": prompt,
             "stream": False,
+            "keep_alive": "2h",
             "options": {
-                "temperature": temperature
+                "temperature": temperature,
+                "num_predict": max_tokens,
+                # 8192 spills an 8B model out of a 6 GB GPU, but 4096 silently drops the start of a long prompt
+                "num_ctx": 4096 if len(prompt) + len(system_prompt or "") < 9000 else 8192
             }
         }
+        if model_to_use.startswith("qwen3"):
+            payload["think"] = False
         if system_prompt:
             payload["system"] = system_prompt
 
